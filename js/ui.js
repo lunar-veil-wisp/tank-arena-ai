@@ -1506,16 +1506,16 @@
       this.els.codexTabPure.innerHTML = `
         <div class="codex-bench-banner">
           <div>
-            <div class="codex-bench-title">⚔ 纯组队 3v10 & 13坦诸神混战 · 群体涌现实测发现</div>
-            <div class="codex-bench-sub">3v10 不对称团战中，「猫克劳德」3 精英凭借 relCPA2 与局部墙体哈希狂砍 38 杀，但「国模之光」靠 33 次传盾递枪与人数容错以 9:0 反推夺冠！14P 混战中 Opus 5.5 H（胶囊体碰撞+零GC复用）4胜22杀夺魁。</div>
+            <div class="codex-bench-title">⚔ 纯组队 5v8（御三家 vs 国模之光）· 无头实测（8 局 · 御三家 6:1 胜 · 48 击杀 · 0 报错）</div>
+            <div class="codex-bench-sub">御三家 5 强打出极致分工：Carbon H 狂送 14 次传盾/递枪充当后勤核心，助攻 Neon ExHIGH（22 杀）与 Opus 5.5 H（12 杀）以 75% 胜率击穿 8 坦人海！14P 混战中 Opus 5.5 H 亦以 4 胜 22 杀夺魁。</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button type="button" class="codex-bench-cta" data-codex-launch="pure_squad">▶ 观战 3v10 纯组队</button>
+            <button type="button" class="codex-bench-cta" data-codex-launch="pure_squad">▶ 观战 5v8 纯组队</button>
             <button type="button" class="codex-bench-cta" data-codex-launch="royale_ffa">🏆 观战 13P 大混战</button>
           </div>
         </div>
         <div class="codex-grid">${buildCardsHtml(sPure, {
-          team_1: { name: '猫克劳德', color: '#dc2626' },
+          team_1: { name: '御三家', color: '#dc2626' },
           team_2: { name: '国模之光', color: '#2563eb' }
         })}</div>
       `;

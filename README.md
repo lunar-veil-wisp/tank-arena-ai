@@ -12,7 +12,7 @@
 <h3>
   🚀 <a href="https://lunar-veil-wisp.github.io/tank-arena-ai/">点开即战：4v4 加密电台通信联盟</a>
   &nbsp;·&nbsp;
-  ⚔️ <a href="https://lunar-veil-wisp.github.io/tank-arena-ai/?suite=pure_squad">3v10 不对称纯组队攻坚</a>
+  ⚔️ <a href="https://lunar-veil-wisp.github.io/tank-arena-ai/?suite=pure_squad">5v8 御三家 vs 国模之光</a>
   &nbsp;·&nbsp;
   🏆 <a href="https://lunar-veil-wisp.github.io/tank-arena-ai/?suite=royale_ffa">13 坦诸神吃鸡大混战</a>
 </h3>
@@ -35,14 +35,14 @@
   <img src="docs/screenshot-radio-alliance.png" alt="4v4 通信协同联盟实战截图" width="92%"/>
 </div>
 
-### 2. 一键切换：`⚔ 纯组队 3v10 不对称攻坚` & `📖 内置 AI 算法图鉴`
-> 顶部导航栏支持 1 秒切换至 **「猫克劳德 3 精英 vs 国模之光 10 雄」** 不对称团战、**「13 坦 16×8 宏大迷宫混战」**，或打开 **「📖 算法图鉴」** 直接阅读与热魔改全部 21 份真实 AI 源码：
+### 2. 一键切换：`⚔ 纯组队 5v8（御三家 vs 国模之光）` & `📖 内置 AI 算法图鉴`
+> 顶部导航栏支持 1 秒切换至 **「御三家 5 强 vs 国模之光 8 雄」** 不对称巅峰对决、**「13 坦 16×8 宏大迷宫混战」**，或打开 **「📖 算法图鉴」** 直接阅读与热魔改全部 21 份真实 AI 源码：
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/screenshot-pure-squad.png" alt="3v10 纯组队不对称攻坚战截图"/>
-      <br/><sub><b>⚔ 纯组队 3v10 不对称攻坚（16×8 迷宫 · 真实友军误伤 · 自动传盾递枪）</b></sub>
+      <img src="docs/screenshot-pure-squad.png" alt="5v8 御三家 vs 国模之光 实战截图"/>
+      <br/><sub><b>⚔ 纯组队 5v8：御三家 vs 国模之光（16×8 迷宫 · 真实友军误伤 · 自动传盾递枪）</b></sub>
     </td>
     <td width="50%" align="center">
       <img src="docs/screenshot-codex.png" alt="内置 AI 算法图鉴与工程架构解析"/>
@@ -95,7 +95,7 @@ flowchart LR
 
 ```bash
 node benchmark/run-bench.js radio_alliance 20   # 20 局 4v4 加密电台通信联盟
-node benchmark/run-bench.js pure_squad 10       # 10 局 3v10 不对称纯组队攻坚
+node benchmark/run-bench.js pure_squad 8        # 8 局 5v8 御三家 vs 国模之光
 node benchmark/run-bench.js royale_ffa 12       # 12 局 13 坦大混战
 ```
 
@@ -107,8 +107,13 @@ node benchmark/run-bench.js royale_ffa 12       # 12 局 13 坦大混战
 | **🟦 蓝盾联盟** | **12 / 20 (60.0%)** | 41 KO | 0 | `minimax` (17 KO) · `glm 5` (9 KO) · `hy4` (8 KO) · `doubao` (7 KO) |
 | **🟥 红旗联盟** | **7 / 20 (35.0%)** | **43 KO** | **3** | `deepseek` (15 KO / 2 传) · `step 5` (14 KO) · `qwen` (9 KO) · `kimi` (5 KO / 1 传) |
 
-### 实验二：`⚔ 不对称纯组队 3 精英 vs 多坦人海`（群体涌现现象观察）
-> **有趣的涌现结论**：面对 **3 辆千行级微操精英**（`Carbon H`、`Neon ExHIGH`、`Sonnet`）对抗多坦人海（`国模之光`），3 精英在 10 局内凭借极致的相对速度 CPA 躲弹与局部墙体索引疯狂打出 **38 次击杀（人均 12.7 杀）**；但多坦一方凭借 **33 次隔空传盾/递枪接力** 与人数容错，硬是以 **9 胜 0 负（1 超时）** 完成团队反推！——生动印证了多智能体系统中**“个体最优 ≠ 群体最优”**的协作与资源流转效应。
+### 实验二：`⚔ 不对称纯组队 5v8（御三家 vs 国模之光）`（8 局 · 0 报错）
+> **核心涌现观察**：将 `Opus 5.5 H` 与 `GPT 6Luna High` 编入 **御三家 5 强** 迎战 **国模之光 8 雄** 后，即使以少打多（5 打 8），御三家依然涌现出惊人的自然分工——`Carbon H` 在 8 局内送出 **14 次隔空传盾/递枪** 担当战地医疗与后勤枢纽，持续托举 `Neon ExHIGH`（22 KO）与 `Opus 5.5 H`（12 KO）正面破局，最终以 **6 胜 1 负（75.0% 胜率 · 48 KO · 27 次道具接力）** 击穿 8 坦人海！
+
+| 联盟阵营 | 胜场 / 胜率 | 团队总击杀 | 道具隔空接力 | 成员战绩明细（KO / 传道具） |
+| :--- | :---: | :---: | :---: | :--- |
+| **🟥 御三家 (5 强)** | **6 / 8 (75.0%)** | **48 KO** | **27 次** | `Neon ExHIGH` (22 KO / 6 传) · `Opus 5.5 H` (12 KO / 6 传) · `Carbon H` (6 KO / **14 传**) · `GPT 6Luna High` (4 KO) · `Sonnet` (4 KO / 1 传) |
+| **🟦 国模之光 (8 雄)** | 1 / 8 (12.5%) | 11 KO | 16 次 | `MiNimax_M4 ExH` (3 KO / 4 传) · `kimi 3.1 p ExH` (2 KO / 4 传) · `人机` (2 KO) · `qwen 4 MAX` (1 KO / 2 传) · `Glm 5` (1 KO / 3 传) · `Step 5 ExH` (1 KO / 1 传) · `Hy 4 ExH` (1 KO / 2 传) · `Doubao` (0 KO) |
 
 ### 实验三：`🏆 多坦诸神大混战 FFA`（12 局无联盟吃鸡）
 | 排名 | AI 名称 | 胜场 | 总击杀 | 核心技术标签 |
@@ -141,17 +146,17 @@ node benchmark/run-bench.js royale_ffa 12       # 12 局 13 坦大混战
 | **`qwen`** | 🟥 红旗 | 702 行 | 双频节流战略指挥官 | 60Hz 轻量反射层 + `0.12s` 低频节流战略协商层，`findPath`/`raycast` 限频缓存，工程算力控制极佳 | [`qwen.js`](algorithms/radio-alliance/qwen.js) |
 | **`kimi`** | 🟥 红旗 | 1,691 行 | 全图几何路网总架构师 | 通信组规模最大、几何建模最完整的全栈架构：迷宫边界裁剪、武器价值建模、多步躲弹与电台闭环一应俱全 | [`kimi.js`](algorithms/radio-alliance/kimi.js) |
 
-### 套组二：⚔ 纯组队 3v10 & 🏆 13P 诸神大混战（[`algorithms/pure-squad-ffa/`](algorithms/pure-squad-ffa/)）
+### 套组二：⚔ 纯组队 5v8（御三家 vs 国模之光）& 🏆 13P 诸神大混战（[`algorithms/pure-squad-ffa/`](algorithms/pure-squad-ffa/)）
 > 聚焦极致个体微操、空间数据结构加速与高烈度混战生存，放入联盟模式由引擎统一协同层自动接管隔空传盾与递枪。
 
-| 坦克名 | 3v10 阵营 | 代码量 | 角色定位 | 核心工程技术亮点 | 源码直达 |
+| 坦克名 | 5v8 阵营 | 代码量 | 角色定位 | 核心工程技术亮点 | 源码直达 |
 | :--- | :---: | :---: | :--- | :--- | :---: |
-| **`Neon ExHIGH`** | 🟥 猫克劳德 | 1,641 行 | 相对速度 CPA 极限杀神 | 连续时间 `relCPA2` 解析几何 + `stepTank` 动力学仿真 + 局部墙体查询，3v10 人均击杀天花板 | [`neon-exhigh.js`](algorithms/pure-squad-ffa/neon-exhigh.js) |
-| **`Carbon H`** | 🟥 猫克劳德 | 1,555 行 | 空间拓扑弹道大师 | 开局构建迷宫单元图与每格局部墙体索引，极速墙面滑动推演与严格反自杀弹道校验 | [`carbon-h.js`](algorithms/pure-squad-ffa/carbon-h.js) |
-| **`Sonnet`** | 🟥 猫克劳德 | 437 行 | 动力学在线自校准专家 | 独创「观测指令符号→角度变化」转向在线自校准，437 行同时集成躲弹、电台与传盾，性价比极高 | [`sonnet.js`](algorithms/pure-squad-ffa/sonnet.js) |
-| **`Opus 5.5 H`** | 🟦 国模之光 | 940 行 | 胶囊体物理射线专家 | 预分配 `trace`/`threat` 零 GC 复用缓冲 + 精确弹径胶囊体射线投射（`makeKernel`），14P 混战冠军 | [`opus-5-5-h.js`](algorithms/pure-squad-ffa/opus-5-5-h.js) |
+| **`Neon ExHIGH`** | 🟥 御三家 | 1,641 行 | 相对速度 CPA 极限杀神 | 连续时间 `relCPA2` 解析几何 + `stepTank` 动力学仿真 + 局部墙体查询，5v8 实测 22 KO 全场杀神 | [`neon-exhigh.js`](algorithms/pure-squad-ffa/neon-exhigh.js) |
+| **`Carbon H`** | 🟥 御三家 | 1,555 行 | 空间拓扑弹道大师 | 开局构建迷宫单元图与每格局部墙体索引，5v8 中狂送 14 次传盾/递枪堪称后勤枢纽 | [`carbon-h.js`](algorithms/pure-squad-ffa/carbon-h.js) |
+| **`Opus 5.5 H`** | 🟥 御三家 | 940 行 | 胶囊体物理射线专家 | 预分配 `trace`/`threat` 零 GC 复用缓冲 + 精确弹径胶囊体射线投射（`makeKernel`），14P 混战冠军、5v8 斩获 12 KO | [`opus-5-5-h.js`](algorithms/pure-squad-ffa/opus-5-5-h.js) |
+| **`GPT 6Luna High`** | 🟥 御三家 | 682 行 | 精确拦截角几何射手 | `interceptAngle` 运动拦截角解算 + `pointClearance` 墙体净空 + `safeShotPath` 全路径校验 | [`gpt-6luna-high.js`](algorithms/pure-squad-ffa/gpt-6luna-high.js) |
+| **`Sonnet`** | 🟥 御三家 | 437 行 | 动力学在线自校准专家 | 独创「观测指令符号→角度变化」转向在线自校准，437 行同时集成躲弹、电台与传盾，性价比极高 | [`sonnet.js`](algorithms/pure-squad-ffa/sonnet.js) |
 | **`kimi 3.1 p ExH`** | 🟦 国模之光 | 987 行 | 高频援护控场手 | `navLos` 路径拉直 + 导弹/碎片炸弹专项识别，团战传道具劳模 | [`kimi-3-1-p-exh.js`](algorithms/pure-squad-ffa/kimi-3-1-p-exh.js) |
-| **`GPT 6Luna High`** | 🟦 国模之光 | 682 行 | 精确拦截角几何射手 | `interceptAngle` 运动拦截角解算 + `pointClearance` 墙体净空 + `safeShotPath` 全路径校验 | [`gpt-6luna-high.js`](algorithms/pure-squad-ffa/gpt-6luna-high.js) |
 | **`Step 5 ExH`** | 🟦 国模之光 | 672 行 | 暴露度评估控图专家 | 引入 `exposureAt` 地形暴露度与 `pickupValue` 道具动态估值，走位选点老练 | [`step-5-exh.js`](algorithms/pure-squad-ffa/step-5-exh.js) |
 | **`MiNimax_M4 ExH`** | 🟦 国模之光 | 646 行 | 0.84s 轨迹点云采样手 | 0.84s 前瞻危险轨迹采样 + `muzzleClear` 枪口净空门，贴墙自杀率极低 | [`minimax-m4-exh.js`](algorithms/pure-squad-ffa/minimax-m4-exh.js) |
 | **`Hy 4 ExH`** | 🟦 国模之光 | 620 行 | 长局多阶段威胁场战术家 | 静态几何→弹墙威胁场→射击规划→机动评估全流程管线，缓存严格单局隔离 | [`hy-4-exh.js`](algorithms/pure-squad-ffa/hy-4-exh.js) |
