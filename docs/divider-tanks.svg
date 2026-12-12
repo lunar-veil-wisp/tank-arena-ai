@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 44" width="860" height="44" role="img" aria-label="Decorative mini tank parade divider">
+  <line x1="16" y1="26" x2="844" y2="26" stroke="#b8b36d" stroke-width="2" stroke-dasharray="6 6"/>
+  <!-- Bullet dots -->
+  <circle cx="150" cy="26" r="2.8" fill="#3b391e"/><circle cx="315" cy="26" r="2.8" fill="#3b391e"/>
+  <circle cx="545" cy="26" r="2.8" fill="#3b391e"/><circle cx="710" cy="26" r="2.8" fill="#3b391e"/>
+
+  <!-- Tank 1 (Red) -->
+  <g transform="translate(80, 25)">
+    <rect x="-12" y="-8" width="24" height="16" rx="2" fill="#e1493e" stroke="#252414" stroke-width="1.6"/>
+    <rect x="-12" y="-8" width="24" height="3.2" fill="#9c2a21"/><rect x="-12" y="4.8" width="24" height="3.2" fill="#9c2a21"/>
+    <rect x="4" y="-2" width="14" height="4" rx="1" fill="#e1493e" stroke="#252414" stroke-width="1.4"/>
+    <circle cx="-1" cy="0" r="4.5" fill="#f5857c" stroke="#252414" stroke-width="1.4"/>
+    <line x1="-7" y1="-4" x2="-7" y2="-19" stroke="#252414" stroke-width="1.5"/>
+    <polygon points="-7,-19 4,-15.5 -7,-12" fill="#dc2626" stroke="#252414" stroke-width="1"/>
+  </g>
+
+  <!-- Tank 2 (Blue) -->
+  <g transform="translate(235, 25)">
+    <rect x="-12" y="-8" width="24" height="16" rx="2" fill="#2580e8" stroke="#252414" stroke-width="1.6"/>
+    <rect x="-12" y="-8" width="24" height="3.2" fill="#17549e"/><rect x="-12" y="4.8" width="24" height="3.2" fill="#17549e"/>
+    <rect x="4" y="-2" width="14" height="4" rx="1" fill="#2580e8" stroke="#252414" stroke-width="1.4"/>
+    <circle cx="-1" cy="0" r="4.5" fill="#7ab8fa" stroke="#252414" stroke-width="1.4"/>
+    <line x1="-7" y1="-4" x2="-7" y2="-19" stroke="#252414" stroke-width="1.5"/>
+    <polygon points="-7,-19 4,-15.5 -7,-12" fill="#2563eb" stroke="#252414" stroke-width="1"/>
+  </g>
+
+  <!-- Tank 3 (Purple Center Shielded) -->
+  <g transform="translate(430, 25)">
+    <circle r="18" fill="#ffffff" fill-opacity="0.35" stroke="#252414" stroke-opacity="0.35" stroke-width="1.6" stroke-dasharray="4 3"/>
+    <rect x="-12" y="-8" width="24" height="16" rx="2" fill="#a254b8" stroke="#252414" stroke-width="1.6"/>
+    <rect x="-12" y="-8" width="24" height="3.2" fill="#6f3382"/><rect x="-12" y="4.8" width="24" height="3.2" fill="#6f3382"/>
+    <rect x="4" y="-2" width="14" height="4" rx="1" fill="#a254b8" stroke="#252414" stroke-width="1.4"/>
+    <circle cx="-1" cy="0" r="4.5" fill="#d39ce3" stroke="#252414" stroke-width="1.4"/>
+  </g>
+
+  <!-- Tank 4 (Green) -->
+  <g transform="translate(625, 25) scale(-1, 1)">
+    <rect x="-12" y="-8" width="24" height="16" rx="2" fill="#4aa854" stroke="#252414" stroke-width="1.6"/>
+    <rect x="-12" y="-8" width="24" height="3.2" fill="#2c7334"/><rect x="-12" y="4.8" width="24" height="3.2" fill="#2c7334"/>
+    <rect x="4" y="-2" width="14" height="4" rx="1" fill="#4aa854" stroke="#252414" stroke-width="1.4"/>
+    <circle cx="-1" cy="0" r="4.5" fill="#8fd696" stroke="#252414" stroke-width="1.4"/>
+    <line x1="-7" y1="-4" x2="-7" y2="-19" stroke="#252414" stroke-width="1.5"/>
+    <polygon points="-7,-19 4,-15.5 -7,-12" fill="#2563eb" stroke="#252414" stroke-width="1"/>
+  </g>
+
+  <!-- Tank 5 (Orange) -->
+  <g transform="translate(780, 25) scale(-1, 1)">
+    <rect x="-12" y="-8" width="24" height="16" rx="2" fill="#f08c24" stroke="#252414" stroke-width="1.6"/>
+    <rect x="-12" y="-8" width="24" height="3.2" fill="#a85a0b"/><rect x="-12" y="4.8" width="24" height="3.2" fill="#a85a0b"/>
+    <rect x="4" y="-2" width="14" height="4" rx="1" fill="#f08c24" stroke="#252414" stroke-width="1.4"/>
+    <circle cx="-1" cy="0" r="4.5" fill="#f9be78" stroke="#252414" stroke-width="1.4"/>
+    <line x1="-7" y1="-4" x2="-7" y2="-19" stroke="#252414" stroke-width="1.5"/>
+    <polygon points="-7,-19 4,-15.5 -7,-12" fill="#dc2626" stroke="#252414" stroke-width="1"/>
+  </g>
+</svg>

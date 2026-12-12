@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TANK ARENA - AI 坦克动荡算法竞技场 (混战 & 联盟)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="arena-shell">
+    <!-- Top Header Bar -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-badge">
+          <svg class="brand-tank-svg" width="28" height="24" viewBox="0 0 36 28" fill="none" aria-hidden="true">
+            <rect x="4" y="6" width="20" height="16" rx="3" fill="#e1493e" stroke="#252414" stroke-width="2.2"/>
+            <rect x="5" y="7" width="18" height="3.2" fill="#9c2a21"/>
+            <rect x="5" y="17.8" width="18" height="3.2" fill="#9c2a21"/>
+            <rect x="19" y="11.5" width="14" height="5" rx="1.2" fill="#e1493e" stroke="#252414" stroke-width="2"/>
+            <circle cx="14" cy="14" r="5" fill="#f5857c" stroke="#252414" stroke-width="2"/>
+            <circle cx="14" cy="14" r="1.8" fill="#9c2a21"/>
+            <path d="M9 6 L9 1 L17 3.5 L9 6 Z" fill="#2563eb" stroke="#252414" stroke-width="1.2" stroke-linejoin="round"/>
+          </svg>
+          <span class="brand-title">TANK ARENA</span>
+        </div>
+
+        <div class="mode-switch-group" id="suiteSwitcher" aria-label="内置精选 AI 对战模式切换">
+          <button class="top-pill suite-pill active" data-suite="radio_alliance" title="默认开场：8大前沿AI加密电台协商 4v4 联盟实战">📡 通信联盟 4v4</button>
+          <button class="top-pill suite-pill" data-suite="pure_squad" title="不对称纯组队：猫克劳德 3强 vs 国模之光 10雄">⚔ 纯组队 3v10</button>
+          <button class="top-pill suite-pill" data-suite="royale_ffa" title="13 辆真实大模型 AI 同场 16×8 迷宫吃鸡大混战">🏆 诸神混战 13P</button>
+        </div>
+
+        <div class="mode-switch-group">
+          <button id="btnOpenCodex" class="top-pill codex-pill" title="浏览全部 21 个真实 AI 算法的技术拆解、优劣分析与一键魔改入口">
+            📖 算法图鉴
+          </button>
+          <button id="btnOpenPastScores" class="top-pill history-pill" title="查看上次退出网页时的最终总积分与历史战绩">
+            🏆 战绩 <span id="pastSessionBadge" class="pill-count">0</span>
+          </button>
+          <a href="https://github.com/lunar-veil-wisp/tank-arena-ai" target="_blank" rel="noopener noreferrer" class="top-pill github-pill" title="查看 GitHub 源码仓库、基准测试脚本与开源文档">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+
+      <div class="header-right-meta">
+        <div class="match-meta">
+          <span class="meta-strong" id="metaRuleLabel">ALLIANCE</span>
+          <span class="meta-mode" id="metaModeLabel">2 Teams (8 Tanks)</span>
+          <span class="meta-game" id="gameCounter">game #1 · ∞</span>
+        </div>
+        <div class="timer-display" id="timerDisplay">0:00.0</div>
+      </div>
+    </header>
+
+    <!-- Main Center Stage: Maze Canvas + Right Score/Control Column -->
+    <main class="stage-area">
+      <div class="canvas-wrapper">
+        <canvas id="arenaCanvas" width="992" height="512"></canvas>
+        <!-- Round Outcome Banner Overlay -->
+        <div id="roundBanner" class="round-banner hidden">
+          <div class="banner-title" id="bannerTitle">WINNER</div>
+          <div class="banner-sub" id="bannerSub"></div>
+        </div>
+        <!-- Paused Indicator -->
+        <div id="pausedBadge" class="paused-badge hidden">PAUSED 已暂停</div>
+      </div>
+
+      <aside class="right-panel">
+        <!-- SCORE Panel -->
+        <section class="score-card">
+          <div class="score-header">
+            <span class="score-title" id="scorePanelTitle">SCORE</span>
+            <span class="score-rule-hint">win +1 &nbsp; draw 0</span>
+          </div>
+          <div class="score-list" id="scoreList">
+            <!-- Populated dynamically (Tanks in FFA, Teams in Alliance) -->
+          </div>
+        </section>
+
+        <!-- Playback & Speed Controls -->
+        <section class="control-card">
+          <div class="control-row main-controls">
+            <button id="btnPause" class="ctrl-btn primary" title="暂停 / 继续 (空格键)">
+              <span id="pauseIcon">⏸</span> <span id="pauseText">暂停</span>
+            </button>
+            <button id="btnFastForward" class="ctrl-btn" title="快进切换倍速 (1x ~ 16x)">
+              ⏩ <span id="ffLabel">1x</span>
+            </button>
+          </div>
+
+          <div class="speed-pills" id="speedPills" aria-label="倍速控制">
+            <button class="speed-pill active" data-speed="1">1x</button>
+            <button class="speed-pill" data-speed="2">2x</button>
+            <button class="speed-pill" data-speed="4">4x</button>
+            <button class="speed-pill" data-speed="8">8x</button>
+            <button class="speed-pill" data-speed="16">16x</button>
+          </div>
+
+          <div class="control-row secondary-controls">
+            <button id="btnNextGame" class="ctrl-btn subtle" title="跳过当前局并开始下一局">⏭ 下一局</button>
+            <button id="btnResetMatch" class="ctrl-btn subtle" title="归档当前总分并重置新赛季">↺ 重置</button>
+          </div>
+
+          <div class="control-row tri-controls">
+            <button id="btnSound" class="ctrl-btn subtle active-toggle" title="开关音效（默认关闭）">🔇 静音</button>
+            <button id="btnRadioOverlay" class="ctrl-btn subtle active-toggle" title="开关联盟加密电台协商气泡与队友信号连线">📡 电台</button>
+            <button id="btnDebug" class="ctrl-btn subtle" title="显示激光预判射线、网格与弹夹数">👁 射线</button>
+          </div>
+
+          <button id="btnOpenSetup" class="ctrl-btn setup-btn" title="调整混战坦克数量或拖拽编组联盟队伍">
+            ⚙ 阵容与联盟编队 (<span id="rosterSummaryLabel">5坦混战</span>)
+          </button>
+
+          <button id="btnOpenLogs" class="ctrl-btn log-btn" title="查看以往战绩、每局轻量战报与各AI败因诊断">
+            📊 战报复盘 & 往期积分 (<span id="recordedCount">0</span>)
+          </button>
+
+          <div class="control-row secondary-controls">
+            <button id="btnExportAIs" class="ctrl-btn subtle" title="一键导出当前浏览器中植入的全部 AI 算法代码与队伍配置 (.json)">📦 导出AI</button>
+            <button id="btnImportAIs" class="ctrl-btn subtle" title="一键导入备份或他人分享的 AI 阵容包 (.json)">📥 导入AI</button>
+            <input type="file" id="inputImportAIs" accept=".json,application/json" style="display:none" />
+          </div>
+
+          <div class="match-info-strip">
+            <div class="info-line">
+              <span>迷宫规格</span>
+              <span class="info-val" id="mazeSpecLabel">10×5 标准</span>
+            </div>
+            <div class="info-line">
+              <span>超时作废</span>
+              <span class="info-val" id="timeoutLimitLabel">2:00.0</span>
+            </div>
+            <div class="info-line">
+              <span>平局/作废</span>
+              <span class="info-val" id="drawVoidCounter">0 / 0</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Compact Power-up Legend -->
+        <section class="legend-card">
+          <div class="legend-title">随机道具 <span id="legendTeamHint" class="legend-sub-hint"></span></div>
+          <div class="legend-grid">
+            <span class="legend-item" title="折射激光束"><i class="lg-dot lg-laser"></i>激光</span>
+            <span class="legend-item" title="连射10发快弹"><i class="lg-dot lg-gatling"></i>机枪</span>
+            <span class="legend-item" title="爆裂10发碎片"><i class="lg-dot lg-frag"></i>炸弹</span>
+            <span class="legend-item" title="5发扇形散弹"><i class="lg-dot lg-shotgun"></i>散弹</span>
+            <span class="legend-item" title="寻路追踪导弹"><i class="lg-dot lg-missile"></i>导弹</span>
+            <span class="legend-item" title="抵挡1次致命伤(联盟可秒传队友)"><i class="lg-dot lg-shield"></i>护盾</span>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Bottom AI Bar (Clickable icons open Algorithm Modal) -->
+    <footer class="bottom-bar">
+      <div class="bottom-meta">
+        <div class="bottom-meta-title" id="bottomModeTitle">ENDLESS TOTAL</div>
+        <div class="bottom-meta-sub" id="bottomGamesLabel">FFA GAMES ∞</div>
+        <div class="bottom-meta-tip" id="bottomActionTip">点坦克植入算法</div>
+      </div>
+      <div class="ai-roster" id="aiRoster">
+        <!-- Active AI tank cards populated dynamically -->
+      </div>
+    </footer>
+  </div>
+
+  <!-- Mode & Alliance Drag-and-Drop Setup Modal -->
+  <div id="setupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="setupModalTitle">
+    <div class="modal-dialog setup-dialog">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div>
+            <h2 id="setupModalTitle" class="modal-title">⚙ 赛制模式与联盟编队设置</h2>
+            <p class="modal-subtitle">自由调整参赛坦克数量（2~16辆，迷宫复杂度自动升级）或拖拽坦克组建不对称联盟</p>
+          </div>
+        </div>
+        <button id="btnCloseSetupModal" class="modal-close-btn" aria-label="关闭">✕</button>
+      </div>
+
+      <div class="log-tabs setup-mode-tabs">
+        <button type="button" class="log-tab active" data-setup-mode="ffa">⚔ 自由混战模式 (各自为战)</button>
+        <button type="button" class="log-tab" data-setup-mode="alliance">🚩 联盟团队模式 (拖拽分队 · 道具互传)</button>
+      </div>
+
+      <div class="modal-body setup-body">
+        <!-- Shared Top Controls: Tank Count & Team Count -->
+        <div class="setup-controls-bar">
+          <div class="setup-ctrl-item">
+            <label for="inputTankCount">参赛坦克总数：<strong id="tankCountVal">5</strong> 辆</label>
+            <input type="range" id="inputTankCount" min="2" max="16" value="5" class="range-slider" />
+            <span class="maze-preview-badge" id="setupMazePreview">10×5 标准迷宫</span>
+          </div>
+
+          <div class="setup-ctrl-item" id="teamCountControlGroup">
+            <label for="inputTeamCount">联盟队伍框数：<strong id="teamCountVal">2</strong> 队</label>
+            <input type="range" id="inputTeamCount" min="2" max="6" value="2" class="range-slider" />
+          </div>
+
+          <div class="setup-quick-btns" id="allianceQuickBtns">
+            <button type="button" id="btnAutoEvenTeams" class="tool-btn">🎲 随机均分</button>
+            <button type="button" id="btnAsymmetricDemo" class="tool-btn" title="2强战多弱不对称编队示例">⚡ 强弱不对称示例</button>
+            <button type="button" id="btnUnassignAll" class="tool-btn">⬆ 全部移回上方栏</button>
+          </div>
+        </div>
+
+        <!-- FFA Roster View -->
+        <div id="ffaSetupPanel" class="setup-panel-section">
+          <div class="setup-section-hint">
+            混战规则：每辆坦克各自为战，赢家 +1 分，同归于尽 +0 分，2:00 超时作废。可直接修改下方坦克名字：
+          </div>
+          <div id="ffaTankGrid" class="ffa-tank-grid"></div>
+        </div>
+
+        <!-- Alliance Drag-and-Drop Builder View -->
+        <div id="allianceSetupPanel" class="setup-panel-section hidden">
+          <div class="setup-section-hint">
+            <strong>操作方式：</strong>将上方坦克<strong>拖拽</strong>到下方任意联盟框中（也可先点击选中坦克，再点击下方队伍框放入）。每队人数可随意不等（如 2 打 5）！队友不会主动互瞄，但<strong>流弹、弹墙子弹及激光/机枪/散弹等道具仍会误伤队友</strong>；开局自带永久护盾、支持自动/算法隔空秒传护盾与武器，5:00 超时作废。
+          </div>
+
+          <!-- Top Pool: Unassigned / Available Tanks -->
+          <div class="tank-pool-zone" id="unassignedDropZone" data-team-id="">
+            <div class="pool-zone-header">
+              <span>⬆ 待分配坦克池（可修改坦克名字，拖拽至下方队伍框参战）</span>
+              <span id="unassignedCountHint" class="pool-count-tag">0 辆待分配</span>
+            </div>
+            <div id="unassignedTankList" class="draggable-tank-list"></div>
+          </div>
+
+          <!-- Bottom Boxes: K Alliance Team Drop Zones -->
+          <div id="allianceTeamBoxes" class="alliance-boxes-grid">
+            <!-- Populated dynamically with 2..6 team boxes -->
+          </div>
+        </div>
+
+        <div id="setupErrorBox" class="error-box hidden"></div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="footer-status" id="setupStatusHint">保存新阵容会自动将当前局总比分存入「以往战绩」</div>
+        <div class="footer-actions">
+          <button type="button" id="btnCancelSetup" class="btn-secondary">取消</button>
+          <button type="button" id="btnConfirmSetup" class="btn-primary">保存阵容并开战</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Algorithm Injection Modal -->
+  <div id="algoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-tank-preview" id="modalTankIcon"></span>
+          <div>
+            <h2 id="modalTitle" class="modal-title">植入 AI 算法</h2>
+            <p class="modal-subtitle" id="modalSubtitle">混战算法放入联盟模式会自动获得免伤与传盾递枪协同能力，也可编写专属团队算法</p>
+          </div>
+        </div>
+        <button id="btnCloseModal" class="modal-close-btn" aria-label="关闭">✕</button>
+      </div>
+
+      <!-- Quick Team Member Switcher (shown in Alliance mode when clicking a Team Flag) -->
+      <div id="modalTeamMemberBar" class="team-member-bar hidden"></div>
+
+      <div class="modal-toolbar">
+        <div class="toolbar-left">
+          <label class="field-inline">
+            <span>名称</span>
+            <input type="text" id="aiNameInput" maxlength="14" class="name-input" />
+          </label>
+          <label class="field-inline">
+            <span>内置模板</span>
+            <select id="presetSelect" class="preset-select">
+              <option value="">-- 选择预设策略 --</option>
+              <option value="alliance_commander">🚩 联盟协同指挥官 (局势收益评估+电台协商+牺牲博弈)</option>
+              <option value="gemini_apex">Gemini Apex v3 (多步弹道躲避+镜像弹墙狙击)</option>
+              <option value="balanced">均衡全能 (寻路+躲弹+弹墙狙击)</option>
+              <option value="hunter">激进猎手 (高速追击+连射压制)</option>
+              <option value="sniper">弹墙狙击手 (优先计算折射角)</option>
+              <option value="dodger">生存大师 (优先躲弹+抢道具)</option>
+              <option value="brawler">道具狂人 (疯狂抢道具+近战)</option>
+            </select>
+          </label>
+        </div>
+        <div class="toolbar-right">
+          <button id="btnCopyEvoPrompt" class="tool-btn evo-accent" title="复制该AI的失败战报+当前代码，直接发给它按败因自我进化">
+            🧬 复制败因进化 Prompt
+          </button>
+          <button id="btnCopyPrompt" class="tool-btn accent" title="复制混战通用规则与API说明">
+            📋 混战出题 Prompt
+          </button>
+          <button id="btnCopyAlliancePrompt" class="tool-btn accent" title="复制包含队友配合与道具传送接口的联盟模式专属Prompt">
+            🚩 联盟出题 Prompt
+          </button>
+          <button id="btnResetAlgo" class="tool-btn">↺ 恢复默认</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div id="modalProfileBanner" class="algo-profile-card hidden"></div>
+        <div class="editor-wrapper">
+          <div class="editor-hint">
+            入口函数：<code>function decide(state) { return { move, turn, fire, transferTo }; }</code>（不写 <code>transferTo</code> 时联盟模式自动智能传盾/递枪）
+          </div>
+          <textarea id="algoCodeInput" class="code-editor" spellcheck="false" placeholder="function decide(state) { ... }"></textarea>
+        </div>
+        <div id="algoErrorBox" class="error-box hidden"></div>
+        <div id="algoSuccessBox" class="success-box hidden"></div>
+
+        <details class="api-doc-fold">
+          <summary>查看 <code>state</code> 参数与联盟配合/加密电台接口参考</summary>
+          <div class="api-doc-content">
+            <ul>
+              <li><strong>返回值</strong>：<code>{ move: -1~1, turn: -1~1, fire: boolean, transferTo?: allyId, useShield?: boolean, radio?: {...} }</code></li>
+              <li><strong>state.mode</strong>：<code>'ffa'</code>（混战）或 <code>'alliance'</code>（联盟）</li>
+              <li><strong>state.me</strong>：<code>{ id, teamId, x, y, vx, vy, angle, ammo, cooldown, powerup, hasShield, threatLevel, offenseScore }</code></li>
+              <li><strong>state.allies</strong>：联盟存活队友 <code>[{ id, name, x, y, vx, vy, ammo, hasShield, powerup, threatLevel, offenseScore }]</code></li>
+              <li><strong>state.teamRadio</strong>：联盟隔离加密电台 <code>{ messages: [{ fromId, to, intent, decision: 'PROPOSE'|'ACCEPT'|'COUNTER', targetId, pos, utility }], latestByAlly, myLast }</code>（开启右侧「👁 视图」可实时观看场上电台协商气泡！）</li>
+              <li><strong>state.enemies / state.bullets / state.powerups / state.maze / state.constants / state.helpers / state.memory</strong></li>
+            </ul>
+          </div>
+        </details>
+      </div>
+
+      <div class="modal-footer">
+        <div class="footer-status" id="modalAlgoStatus">当前：内置算法</div>
+        <div class="footer-actions">
+          <button id="btnTestAlgo" class="btn-secondary">测试编译</button>
+          <button id="btnCancelModal" class="btn-secondary">取消</button>
+          <button id="btnConfirmAlgo" class="btn-primary">确定并植入算法</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Match Log, Past Sessions Scoreboard & AI Failure-Diagnosis Modal -->
+  <div id="logModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="logModalTitle">
+    <div class="modal-dialog log-dialog">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div>
+            <h2 id="logModalTitle" class="modal-title">📊 以往总战绩 & AI 败因进化中心</h2>
+            <p class="modal-subtitle">每次退出网页自动保存当次最终总积分；同时记录每局轻量败因供各家 AI 迭代升级</p>
+          </div>
+        </div>
+        <button id="btnCloseLogModal" class="modal-close-btn" aria-label="关闭">✕</button>
+      </div>
+
+      <div class="log-tabs">
+        <button class="log-tab active" data-tab="past">🏆 以往战绩记录 (上次退出总比分)</button>
+        <button class="log-tab" data-tab="diagnosis">🧬 各 AI 败因诊断与进化导出</button>
+        <button class="log-tab" data-tab="history">📜 逐局轻量战报流水</button>
+      </div>
+
+      <div class="modal-body log-body">
+        <!-- Tab 1: Past Exit Sessions Scoreboard -->
+        <div id="tabPastSessions" class="tab-panel">
+          <div id="pastSessionsContainer" class="past-sessions-list">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Tab 2: Per-AI Failure Diagnosis -->
+        <div id="tabDiagnosis" class="tab-panel hidden">
+          <div id="diagnosisGrid" class="diagnosis-grid"></div>
+        </div>
+
+        <!-- Tab 3: Per-Round Lightweight Logs -->
+        <div id="tabHistory" class="tab-panel hidden">
+          <div id="historyList" class="history-list"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="footer-status" id="logStorageInfo">已记录 0 局 · 0 KB</div>
+        <div class="footer-actions">
+          <button id="btnClearPastSessions" class="btn-secondary danger-text">🧹 清空以往战绩</button>
+          <button id="btnClearLogs" class="btn-secondary danger-text">🗑 清空单局流水</button>
+          <button id="btnExportJson" class="btn-secondary">⬇ 导出轻量 JSON</button>
+          <button id="btnDoneLogModal" class="btn-primary">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive AI Codex & Engineering Showcase Modal -->
+  <div id="codexModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="codexModalTitle">
+    <div class="modal-dialog codex-dialog">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div>
+            <h2 id="codexModalTitle" class="modal-title">📖 AI 算法图鉴与工程架构解析</h2>
+            <p class="modal-subtitle">收录 21 个真实大模型生成的竞技场算法 · 点击任意卡片即可阅读/热修改源码并直接参战</p>
+          </div>
+        </div>
+        <button id="btnCloseCodexModal" class="modal-close-btn" aria-label="关闭">✕</button>
+      </div>
+
+      <div class="codex-parade" aria-hidden="true">
+        <div class="parade-track" id="codexParadeStrip"></div>
+      </div>
+
+      <div class="log-tabs codex-tabs">
+        <button type="button" class="log-tab active" data-codex-tab="radio">📡 通信协同联盟 (8 大 AI 拆解)</button>
+        <button type="button" class="log-tab" data-codex-tab="pure">⚔ 纯组队 & 诸神混战 (13 大 AI 拆解)</button>
+        <button type="button" class="log-tab" data-codex-tab="arch">🏗 引擎工程亮点 (面试官速览)</button>
+      </div>
+
+      <div class="modal-body codex-body">
+        <div id="codexTabRadio" class="tab-panel"></div>
+        <div id="codexTabPure" class="tab-panel hidden"></div>
+        <div id="codexTabArch" class="tab-panel hidden"></div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="footer-status">💡 所有 AI 均在浏览器本地 60Hz 确定性引擎沙盒中零依赖实时运行，支持随时魔改热编译</div>
+        <div class="footer-actions">
+          <a href="https://github.com/lunar-veil-wisp/tank-arena-ai" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px;">⭐ 前往 GitHub 仓库</a>
+          <button id="btnDoneCodexModal" class="btn-primary">返回战场观战</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/constants.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/maze.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/recorder.js"></script>
+  <script src="js/defaultAIs.js"></script>
+  <script src="js/sandbox.js"></script>
+  <script src="js/suites.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

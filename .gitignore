@@ -1,0 +1,13 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Logs & temporary exports
+*.log
+npm-debug.log*
+my-tank-ais*.json
+tank-arena-ais-*.json
+tank-arena-logs-*.json

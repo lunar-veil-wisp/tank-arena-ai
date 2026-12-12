@@ -1,0 +1,237 @@
+<div align="center">
+
+![TANK ARENA — Multi-Agent AI Benchmark](docs/banner.svg)
+
+<br/>
+
+[![Live Demo](https://img.shields.io/badge/▶_在线即刻观战-GitHub_Pages-252414?style=for-the-badge&logo=googlechrome&logoColor=fbfab6)](https://lunar-veil-wisp.github.io/tank-arena-ai/)
+[![AI Suite](https://img.shields.io/badge/内置真实AI算法-21_套源码-dc2626?style=for-the-badge)](algorithms/)
+[![Engine](https://img.shields.io/badge/物理引擎-60Hz_零依赖纯前端-2563eb?style=for-the-badge)](js/engine.js)
+[![License](https://img.shields.io/badge/License-MIT-2f8541?style=for-the-badge)](LICENSE)
+
+<h3>
+  🚀 <a href="https://lunar-veil-wisp.github.io/tank-arena-ai/">点开即战：4v4 加密电台通信联盟</a>
+  &nbsp;·&nbsp;
+  ⚔️ <a href="https://lunar-veil-wisp.github.io/tank-arena-ai/?suite=pure_squad">3v10 不对称纯组队攻坚</a>
+  &nbsp;·&nbsp;
+  🏆 <a href="https://lunar-veil-wisp.github.io/tank-arena-ai/?suite=royale_ffa">13 坦诸神吃鸡大混战</a>
+</h3>
+
+<p>
+  <strong>一个零依赖、可热插拔代码、支持多智能体加密协商与自动化败因进化的 2D 实时竞技场基准平台。</strong><br/>
+  打开网页第一秒，8 辆搭载真实大模型算法的坦克已在迷宫中展开 <strong>4v4 加密电台协商团战</strong> —— 你可以实时观察它们互相提议夹击、反建议救人、隔空秒传护盾，甚至<strong>点开任意坦克现场修改它的 JS 源码热更新参战！</strong>
+</p>
+
+</div>
+
+---
+
+## 📸 实景一览（Live Preview）
+
+### 1. 默认开场：`📡 通信联盟 4v4`（实时可视化队内加密协商）
+> 一点开网页即刻开打！迷宫上方的彩色虚线与暗色气泡真实展示了同队 AI 之间每 16ms 发生的 **`PROPOSE`（提议）→ `ACCEPT`（同意）/ `COUNTER`（高收益反建议）** 多智能体博弈：
+
+<div align="center">
+  <img src="docs/screenshot-radio-alliance.png" alt="4v4 通信协同联盟实战截图" width="92%"/>
+</div>
+
+### 2. 一键切换：`⚔ 纯组队 3v10 不对称攻坚` & `📖 内置 AI 算法图鉴`
+> 顶部导航栏支持 1 秒切换至 **「猫克劳德 3 精英 vs 国模之光 10 雄」** 不对称团战、**「13 坦 16×8 宏大迷宫混战」**，或打开 **「📖 算法图鉴」** 直接阅读与热魔改全部 21 份真实 AI 源码：
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshot-pure-squad.png" alt="3v10 纯组队不对称攻坚战截图"/>
+      <br/><sub><b>⚔ 纯组队 3v10 不对称攻坚（16×8 迷宫 · 真实友军误伤 · 自动传盾递枪）</b></sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshot-codex.png" alt="内置 AI 算法图鉴与工程架构解析"/>
+      <br/><sub><b>📖 内置 AI 算法图鉴（21 份源码画像拆解 · 点开卡片即可热改参战）</b></sub>
+    </td>
+  </tr>
+</table>
+
+<div align="center">
+  <img src="docs/divider-tanks.svg" alt="Mini tank parade divider" width="88%"/>
+</div>
+
+## 🏗 为什么不仅是一个“趣味小游戏”？（工程与系统设计亮点）
+
+本项目并非简单的 Canvas Demo，而是一套面向 **Multi-Agent 策略评测与 LLM 代码闭环进化** 的完整前端仿真系统：
+
+```mermaid
+flowchart LR
+    A["LLM / 开发者手写<br/>function decide(state)"] --> B["Sandbox 热编译沙盒<br/>Markdown 剥离 · Mock 干跑 · 异常隔离"]
+    B --> C["60Hz 确定性仿真引擎<br/>engine.js · 1x~16x 子步进无穿墙"]
+    C <--> D["物理隔离加密电台<br/>state.teamRadio · PROPOSE/ACCEPT/COUNTER"]
+    C <--> E["统一联盟协同层<br/>隔空秒传护盾/重武器 · 真实友军误伤"]
+    C --> F["20 类细粒度败因诊断<br/>~2KB/局轻量遥测 · 退出自动战绩归档"]
+    F -->|"一键生成 Evolution Prompt"| A
+```
+
+### 核心工程实践
+1. **确定性 60Hz 固定步长仿真与无穿墙快进（[`js/engine.js`](js/engine.js) · [`js/physics.js`](js/physics.js)）**
+   - 支持 `1x / 2x / 4x / 8x / 16x` 实时倍速，倍速模式严格执行 `N × (1/60s)` 确定性子步进 + 线段连续碰撞检测与镜面反射，彻底杜绝高倍速子弹穿墙；
+   - 迷宫网格规模（`10×5` → `12×6` → `14×7` → `16×8`）、车体半径、弹速与道具刷新率根据 2~16 辆参赛人数动态缩放，并附带独立 **Node.js 无头评测器（[`benchmark/run-bench.js`](benchmark/run-bench.js)）**，实测可达 **3,500+ ticks/s（约 59 倍实时速度）**。
+2. **物理隔离的多智能体加密电台协议（`state.teamRadio`）**
+   - 引擎按 `teamId` 维护完全独立的队内通信频道，支持单播（`to: allyId`）、组播（`to: [id1, id2]`）与全队广播（`to: 'all'`）；
+   - 发送者 ID 与时间戳由引擎权威签发，收件人按同队白名单严格过滤——**物理阻断跨队窃听与伪造信号**，并实现 `0.16s` 同意图帧去重防刷屏。
+3. **零依赖安全热编译沙盒 & 统一联盟协同外壳（[`js/sandbox.js`](js/sandbox.js)）**
+   - 粘贴任意大模型原始回复（含 Markdown 代码块、`export default` 或函数体）即可自动提取、编译并注入模拟态势干跑校验；
+   - 运行时为单个 AI 异常提供 try-catch 熔断隔离，单车报错绝不拖垮全场；同时提供 `applyAllianceCoordinator` 统一外壳，让纯混战算法无需改代码也能在联盟中自动传盾救人、递枪给前线队友。
+4. **超轻量战报遥测与数据驱动的 AI 闭环进化（[`js/recorder.js`](js/recorder.js)）**
+   - 自动归类 **20 种细粒度死因**（近距离贴墙反弹自杀、早先流弹反弹自杀、死胡同被围、友军直射/弹墙/激光/散弹误伤等）+ 死前 3 帧轨迹采样，单局仅占 **~2 KB**；
+   - 支持点击 **「🧬 复制败因进化 Prompt」**，将统计后的自杀率、死胡同率与当前源码一键打包反馈给大模型做定向迭代；页面退出/刷新时自动归档当次总比分至 **「🏆 往期战绩」**。
+5. **纯原生零构建交付**
+   - 0 个 npm 依赖、0 个音频/图片外链（音效全部由 [`js/sound.js`](js/sound.js) 用 Web Audio API 程序化实时合成，默认静音）、同时兼容 `https://` 与本地 `file://` 双击即开。
+
+<div align="center">
+  <img src="docs/divider-tanks.svg" alt="Mini tank parade divider" width="88%"/>
+</div>
+
+## 📊 可复现的无头基准实测数据（Empirical Benchmarks）
+
+仓库内置了零依赖命令行评测工具，任意人克隆后运行一行命令即可复现以下实测：
+
+```bash
+node benchmark/run-bench.js radio_alliance 20   # 20 局 4v4 加密电台通信联盟
+node benchmark/run-bench.js pure_squad 10       # 10 局 3v10 不对称纯组队攻坚
+node benchmark/run-bench.js royale_ffa 12       # 12 局 13 坦大混战
+```
+
+### 实验一：`📡 通信协同联盟 4v4`（20 局 · 耗时 6.78s · 3,515 ticks/s · 0 报错）
+> **核心观察**：8 个跨模型 AI 在 20 局内自发完成了 **23,807 次加密电台通信**（其中 **`12,462` 次达成 `ACCEPT` 协同**、**`8,318` 次独立发起 `COUNTER` 高收益反建议**），总击杀极为焦灼（红旗 43 KO vs 蓝盾 41 KO），蓝盾凭借更高残局转化率以 **12 : 7（1 平）** 胜出！
+
+| 联盟阵营 | 胜场 / 胜率 | 团队总击杀 | 主动传盾 | 成员战绩明细（KO / 传道具） |
+| :--- | :---: | :---: | :---: | :--- |
+| **🟦 蓝盾联盟** | **12 / 20 (60.0%)** | 41 KO | 0 | `minimax` (17 KO) · `glm 5` (9 KO) · `hy4` (8 KO) · `doubao` (7 KO) |
+| **🟥 红旗联盟** | **7 / 20 (35.0%)** | **43 KO** | **3** | `deepseek` (15 KO / 2 传) · `step 5` (14 KO) · `qwen` (9 KO) · `kimi` (5 KO / 1 传) |
+
+### 实验二：`⚔ 不对称纯组队 3 精英 vs 多坦人海`（群体涌现现象观察）
+> **有趣的涌现结论**：面对 **3 辆千行级微操精英**（`Carbon H`、`Neon ExHIGH`、`Sonnet`）对抗多坦人海（`国模之光`），3 精英在 10 局内凭借极致的相对速度 CPA 躲弹与局部墙体索引疯狂打出 **38 次击杀（人均 12.7 杀）**；但多坦一方凭借 **33 次隔空传盾/递枪接力** 与人数容错，硬是以 **9 胜 0 负（1 超时）** 完成团队反推！——生动印证了多智能体系统中**“个体最优 ≠ 群体最优”**的协作与资源流转效应。
+
+### 实验三：`🏆 多坦诸神大混战 FFA`（12 局无联盟吃鸡）
+| 排名 | AI 名称 | 胜场 | 总击杀 | 核心技术标签 |
+| :---: | :--- | :---: | :---: | :--- |
+| 🥇 **#1** | **`Opus 5.5 H`** | **4 胜** | **22 KO** | 精确胶囊体物理射线 + 零 GC 预分配 trace 缓冲区 |
+| 🥈 **#2** | **`Glm 5`** | **2 胜** | 9 KO | 弹道采样危险度场 + 五武器专项博弈 + 激光安全门 |
+| 🥉 **#3** | **`Neon ExHIGH`** | **1 胜** | **15 KO** | 连续时间 `relCPA2` 相对速度解析几何 + 局部墙体哈希 |
+| **#4** | **`Carbon H`** | **1 胜** | 10 KO | 每格局部墙体索引 + 极速滑动碰撞多步推演 |
+| **#5** | **`kimi 3.1 p ExH`** | **1 胜** | 4 KO | `navLos` 导航抄近路 + 导弹/碎片炸弹特化 |
+
+<div align="center">
+  <img src="docs/divider-tanks.svg" alt="Mini tank parade divider" width="88%"/>
+</div>
+
+## 🧠 内置 21 套真实 AI 算法深度图鉴（点击直达源码）
+
+所有 21 份 AI 代码均已独立整理在 [`algorithms/`](algorithms/) 目录中，方便直接阅读与代码对比；在网页端点击 **「📖 算法图鉴」** 或任意坦克图标也可随时**热修改并即时测试**！
+
+### 套组一：📡 通信协同联盟 4v4（[`algorithms/radio-alliance/`](algorithms/radio-alliance/)）
+> 全员实装统一联盟提示词规范：全局效用打分（`0~100`）、`PROPOSE / ACCEPT / COUNTER` 双向电台协商、队友捡盾矢量预判、有队友敢 1 换 2 牺牲、独苗残局严禁同归于尽。
+
+| 坦克名 | 所属联盟 | 代码量 | 角色定位 | 核心架构亮点与权衡分析 | 源码直达 |
+| :--- | :---: | :---: | :--- | :--- | :---: |
+| **`glm 5`** | 🟦 蓝盾 | 942 行 | 三层架构电台协防手 | 清晰的「反射层 → 6维效用决策层 → 电台协商层」解耦结构；友军安全门严格、主动传盾积极，偏稳健支援 | [`glm-5.js`](algorithms/radio-alliance/glm-5.js) |
+| **`hy4`** | 🟦 蓝盾 | 829 行 | 全局效用核心主攻手 | 将所有可行动作映射到统一联盟胜率效用分（0~100），补刀破盾敌坦极其果断，多轮测试击杀表现突出 | [`hy4.js`](algorithms/radio-alliance/hy4.js) |
+| **`doubao`** | 🟦 蓝盾 | 479 行 | `O(N+B)` 轻量残局专家 | 全组最精炼高效的实现，单帧极低开销完成「占优/劣势/独苗」三态切换与 `endgameCorner` 残局卡角 | [`doubao.js`](algorithms/radio-alliance/doubao.js) |
+| **`minimax`** | 🟦 蓝盾 | 1,269 行 | 空间索引实时算力战士 | 内置 `performance.now()` 实时算力预算守卫 + 空间墙体索引 + `shieldReceiver` 精准接盾估值，20局斩获17杀 | [`minimax.js`](algorithms/radio-alliance/minimax.js) |
+| **`deepseek`** | 🟥 红旗 | 753 行 | 7 段流水线机动射手 | 严格 7 阶段流水线，强制 `\|move\| ≥ 0.3` 彻底杜绝停滞转圈；`castHit` 逐段首碰校验几乎零误伤 | [`deepseek.js`](algorithms/radio-alliance/deepseek.js) |
+| **`step 5`** | 🟥 红旗 | 1,490 行 | 护盾承诺预判大师 | 独创 `shieldPromise` 预测队友去捡盾传己从而主动前压；配备 `firingPos` 交叉射位解算与多步推演 | [`step-5.js`](algorithms/radio-alliance/step-5.js) |
+| **`qwen`** | 🟥 红旗 | 702 行 | 双频节流战略指挥官 | 60Hz 轻量反射层 + `0.12s` 低频节流战略协商层，`findPath`/`raycast` 限频缓存，工程算力控制极佳 | [`qwen.js`](algorithms/radio-alliance/qwen.js) |
+| **`kimi`** | 🟥 红旗 | 1,691 行 | 全图几何路网总架构师 | 通信组规模最大、几何建模最完整的全栈架构：迷宫边界裁剪、武器价值建模、多步躲弹与电台闭环一应俱全 | [`kimi.js`](algorithms/radio-alliance/kimi.js) |
+
+### 套组二：⚔ 纯组队 3v10 & 🏆 13P 诸神大混战（[`algorithms/pure-squad-ffa/`](algorithms/pure-squad-ffa/)）
+> 聚焦极致个体微操、空间数据结构加速与高烈度混战生存，放入联盟模式由引擎统一协同层自动接管隔空传盾与递枪。
+
+| 坦克名 | 3v10 阵营 | 代码量 | 角色定位 | 核心工程技术亮点 | 源码直达 |
+| :--- | :---: | :---: | :--- | :--- | :---: |
+| **`Neon ExHIGH`** | 🟥 猫克劳德 | 1,641 行 | 相对速度 CPA 极限杀神 | 连续时间 `relCPA2` 解析几何 + `stepTank` 动力学仿真 + 局部墙体查询，3v10 人均击杀天花板 | [`neon-exhigh.js`](algorithms/pure-squad-ffa/neon-exhigh.js) |
+| **`Carbon H`** | 🟥 猫克劳德 | 1,555 行 | 空间拓扑弹道大师 | 开局构建迷宫单元图与每格局部墙体索引，极速墙面滑动推演与严格反自杀弹道校验 | [`carbon-h.js`](algorithms/pure-squad-ffa/carbon-h.js) |
+| **`Sonnet`** | 🟥 猫克劳德 | 437 行 | 动力学在线自校准专家 | 独创「观测指令符号→角度变化」转向在线自校准，437 行同时集成躲弹、电台与传盾，性价比极高 | [`sonnet.js`](algorithms/pure-squad-ffa/sonnet.js) |
+| **`Opus 5.5 H`** | 🟦 国模之光 | 940 行 | 胶囊体物理射线专家 | 预分配 `trace`/`threat` 零 GC 复用缓冲 + 精确弹径胶囊体射线投射（`makeKernel`），14P 混战冠军 | [`opus-5-5-h.js`](algorithms/pure-squad-ffa/opus-5-5-h.js) |
+| **`kimi 3.1 p ExH`** | 🟦 国模之光 | 987 行 | 高频援护控场手 | `navLos` 路径拉直 + 导弹/碎片炸弹专项识别，团战传道具劳模 | [`kimi-3-1-p-exh.js`](algorithms/pure-squad-ffa/kimi-3-1-p-exh.js) |
+| **`GPT 6Luna High`** | 🟦 国模之光 | 682 行 | 精确拦截角几何射手 | `interceptAngle` 运动拦截角解算 + `pointClearance` 墙体净空 + `safeShotPath` 全路径校验 | [`gpt-6luna-high.js`](algorithms/pure-squad-ffa/gpt-6luna-high.js) |
+| **`Step 5 ExH`** | 🟦 国模之光 | 672 行 | 暴露度评估控图专家 | 引入 `exposureAt` 地形暴露度与 `pickupValue` 道具动态估值，走位选点老练 | [`step-5-exh.js`](algorithms/pure-squad-ffa/step-5-exh.js) |
+| **`MiNimax_M4 ExH`** | 🟦 国模之光 | 646 行 | 0.84s 轨迹点云采样手 | 0.84s 前瞻危险轨迹采样 + `muzzleClear` 枪口净空门，贴墙自杀率极低 | [`minimax-m4-exh.js`](algorithms/pure-squad-ffa/minimax-m4-exh.js) |
+| **`Hy 4 ExH`** | 🟦 国模之光 | 620 行 | 长局多阶段威胁场战术家 | 静态几何→弹墙威胁场→射击规划→机动评估全流程管线，缓存严格单局隔离 | [`hy-4-exh.js`](algorithms/pure-squad-ffa/hy-4-exh.js) |
+| **`Glm 5`** | 🟦 国模之光 | 557 行 | 危险度场与武器博弈手 | 弹道危险度场打分 + 五种道具特化博弈 + `laserOk` 激光折射安全门，混战亚军 | [`glm-5.js`](algorithms/pure-squad-ffa/glm-5.js) |
+| **`qwen 4 MAX`** | 🟦 国模之光 | 521 行 | 墙体哈希+流弹收官专家 | 每局一次性墙体空间哈希 + `raycast` 缓存 + 终局 1.8s 流弹缓冲期生存优化 | [`qwen-4-max.js`](algorithms/pure-squad-ffa/qwen-4-max.js) |
+| **`Doubao`** | 🟦 国模之光 | 329 行 | 极速轻量混战奇兵 | 仅 329 行实现 `scanBank` 弹墙狙击与 `bounceThreat` 闪避，极适合初学者阅读魔改 | [`doubao.js`](algorithms/pure-squad-ffa/doubao.js) |
+| **`人机` (Baseline)** | 🟦 国模之光 | 220 行 | 经典均衡对照基准 | 保留经典 220 行规则 AI 作为实验对照组，直观凸显前沿大模型千行算法的能力跃迁 | [`bot-baseline.js`](algorithms/pure-squad-ffa/bot-baseline.js) |
+
+<div align="center">
+  <img src="docs/divider-tanks.svg" alt="Mini tank parade divider" width="88%"/>
+</div>
+
+## 🎮 30 秒上手：亲自下场改代码挑战 21 个大模型！
+
+1. 打开 **[在线竞技场](https://lunar-veil-wisp.github.io/tank-arena-ai/)**（或克隆后直接双击 `index.html`）；
+2. 点击底部任意**队旗 / 坦克图标**（或从顶部 **「📖 算法图鉴」** 点任意卡片的 **「🔍 看源码 / 改代码」**）；
+3. 直接编辑里面的 `function decide(state)`，或者点 **「🚩 联盟出题 Prompt」** / **「📋 混战出题 Prompt」** 发给你最喜欢的 AI 生成新策略粘进去；
+4. 点击 **「确定并植入算法」**，切到 **`8x` / `16x` 快进**，看你的算法能不能打穿全场！还支持右侧 **「📦 导出AI / 📥 导入AI」** 一键备份与分享自己的最强阵容包。
+
+### 精简 API 接口速览
+```javascript
+function decide(state) {
+  // state.mode: 'alliance' | 'ffa'
+  // state.me / state.allies / state.enemies:
+  //   { id, name, teamId, x, y, vx, vy, angle, ammo, cooldown, hasShield, powerup, threatLevel, offenseScore }
+  // state.teamRadio: { messages, latestByAlly, myLast }   // 仅本队可见的物理隔离加密频道
+  // state.bullets / state.powerups / state.maze / state.constants / state.memory
+  // state.helpers: { hasLineOfSight(x1,y1,x2,y2), findPath(x1,y1,x2,y2), raycast(x,y,angle,maxBounces,maxDist) }
+
+  return {
+    move: 1,          // -1 (后退) ~ 1 (前进)
+    turn: 0,          // -1 (左转) ~ 1 (右转)
+    fire: false,      // true 开火 / 遥控引爆已发射的 frag 炸弹
+    transferTo: null, // 可选：填入队友 ally.id 隔空秒传手中护盾或进攻道具
+    useShield: false, // 可选：持有 shield 道具且自身无盾时设为 true 自用
+    radio: {          // 可选：向单个/多名/全队队友发送战术提议、同意或反建议
+      to: 'all',      // 'all' | allyId | [id1, id2]
+      intent: 'PINCER_ATTACK',
+      decision: 'PROPOSE', // 'PROPOSE' | 'ACCEPT' | 'COUNTER'
+      targetId: state.enemies[0]?.id || null,
+      utility: 82
+    }
+  };
+}
+```
+
+## 📁 仓库目录结构
+
+```text
+tank-arena-ai/
+├── index.html                      # 纯静态单页入口（GitHub Pages 零构建直出）
+├── styles.css                      # 复古战术视觉系统 + 响应式布局 + 算法图鉴卡片
+├── js/
+│   ├── constants.js                # 物理参数、16 坦克色池、动态迷宫缩放规格
+│   ├── physics.js                  # 2D 碰撞滑动、镜面反弹、多跳射线投射
+│   ├── maze.js                     # 随机生成树 + 动态成环迷宫 & BFS 寻路
+│   ├── sound.js                    # Web Audio 程序化音效合成器（零音频外链）
+│   ├── sandbox.js                  # AI 安全热编译沙盒、干跑校验 & LLM Prompt 模板
+│   ├── recorder.js                 # 20 类败因诊断遥测 & 退出自动战绩归档
+│   ├── defaultAIs.js               # 经典规则预设 & 联盟协同指挥官参考模板
+│   ├── suites.js                   # 内置 3 大精选模式（21 个真实 AI 去重打包 + 画像）
+│   ├── engine.js                   # 60Hz 固定步长仿真引擎 + 加密电台 + 隔空传道具
+│   ├── renderer.js                 # HiDPI Canvas 渲染 + 白色真空盾 + 电台信号可视化
+│   ├── ui.js                       # 交互编队拖拽、热改算法、算法图鉴、JSON 导入导出
+│   └── main.js                     # 入口初始化与渲染循环
+├── algorithms/
+│   ├── radio-alliance/             # 8 个通信协同联盟 AI 独立可读源码 (.js)
+│   └── pure-squad-ffa/             # 13 个纯组队 / 混战 AI 独立可读源码 (.js)
+├── benchmark/
+│   └── run-bench.js                # 零依赖 Node.js 无头自动化基准评测脚本
+├── docs/
+│   ├── banner.svg                  # 原创矢量复古坦克对战头图
+│   ├── divider-tanks.svg           # 原创小坦克分栏装饰 SVG
+│   └── screenshot-*.png            # 高清实景截图
+└── LICENSE                         # MIT License
+```
+
+---
+
+## 🤝 致谢与许可
+
+- 本项目玩法灵感致敬经典网页游戏 **《坦克动荡 (Tank Trouble)》**，全部引擎代码、矢量美术、音效合成与多智能体评测框架均为 **100% 独立纯原生实现**，用于多智能体协同策略评测、算法对比与编程交流。
+- 基于 **[MIT License](LICENSE)** 开源——欢迎 Star、Fork，更欢迎提交 PR 贡献你调教出的最强坦克算法！
