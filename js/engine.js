@@ -468,6 +468,19 @@
           shieldTimer: isAlliance ? 999999 : 0,
           invulnTimer: 0,
           memory: {},
+          navGuard: {
+            samples: [],
+            sampleTimer: 0,
+            lastFireTime: 0,
+            assistTimer: 0,
+            assistMode: null,
+            assistGoal: null,
+            assistStartX: spawns[idx].x,
+            assistStartY: spawns[idx].y,
+            assistBackTimer: 0,
+            assistTurnDir: 1,
+            cooldownTimer: 0
+          },
           lastCmd: { move: 0, turn: 0, fire: false, transferTo: undefined, useShield: false },
           recoil: 0
         };
@@ -625,14 +638,15 @@
 
       const mazeSnapshot = this.maze.toSerializable();
       const walls = this.maze.walls;
+      const pathClearance = this.tankRadius + C.WALL_HALF + 2;
       const helpers = {
         hasLineOfSight: (x1, y1, x2, y2) => P.hasLineOfSight(x1, y1, x2, y2, walls),
-        findPath: (x1, y1, x2, y2) => this.maze.findPath(x1, y1, x2, y2),
+        findPath: (x1, y1, x2, y2) => this.maze.findPath(x1, y1, x2, y2, pathClearance),
         raycast: (x, y, angle, maxBounces = 2, maxDist = 900) =>
           P.raycast(x, y, angle, walls, Math.min(4, Math.max(0, maxBounces)), Math.min(1200, maxDist))
       };
 
-      // 4. Query each alive tank's AI + publish intra-alliance radio + apply Unified Alliance Coordinator Layer
+      // 4. Query each alive tank's AI + publish intra-alliance radio + Alliance Coordinator + Locomotion Watchdog
       for (const tank of this.tanks) {
         if (!tank.alive) continue;
         const comp = this.allCompetitors[tank.poolIndex];
@@ -640,7 +654,8 @@
         if (this.mode === 'alliance' && tank.teamId && rawCmd.radio) {
           this.publishTankRadio(tank, rawCmd.radio);
         }
-        tank.lastCmd = this.applyAllianceCoordinator(tank, rawCmd, walls);
+        const teamCmd = this.applyAllianceCoordinator(tank, rawCmd, walls);
+        tank.lastCmd = this.applyLocomotionGuard(tank, teamCmd, walls, dt);
       }
 
       // 5. Move tanks, execute item transfers, weapons & pickups
@@ -821,6 +836,218 @@
 
       // 8. Check win / draw conditions
       this.checkRoundStatus(dt);
+    }
+
+    // Non-intrusive Low-Level Locomotion Watchdog:
+    // Preserves 100% of every AI's genuine dodging, firing, radio negotiation & strategy,
+    // while breaking persistent wall-corner snags, spin-locks, and endgame stalemates!
+    applyLocomotionGuard(tank, cmd, walls, dt) {
+      const ng = tank.navGuard;
+      if (!ng) return cmd;
+
+      if (ng.cooldownTimer > 0) ng.cooldownTimer = Math.max(0, ng.cooldownTimer - dt);
+
+      // 1. Yield immediately whenever an incoming lethal bullet with clear line-of-sight threatens this tank!
+      let imminentBullet = false;
+      for (let i = 0; i < this.bullets.length; i++) {
+        const b = this.bullets[i];
+        if (b.ownerId === tank.id && b.age < C.SELF_HIT_GRACE && b.bounces === 0) continue;
+        const rx = tank.x - b.x;
+        const ry = tank.y - b.y;
+        const dSq = rx * rx + ry * ry;
+        if (dSq < 105 * 105 && rx * b.vx + ry * b.vy > 0) {
+          if (dSq < 48 * 48 || P.hasLineOfSight(b.x, b.y, tank.x, tank.y, walls)) {
+            imminentBullet = true;
+            break;
+          }
+        }
+      }
+      if (imminentBullet) {
+        ng.assistTimer = 0;
+        ng.assistBackTimer = 0;
+        return cmd;
+      }
+
+      // 2. Sample movement history every 0.20s (up to 10 samples = 2.0s sliding window)
+      ng.sampleTimer += dt;
+      if (ng.sampleTimer >= 0.2) {
+        ng.sampleTimer -= 0.2;
+        ng.samples.push({
+          x: tank.x,
+          y: tank.y,
+          ang: tank.angle,
+          m: Number(cmd.move) || 0,
+          tr: Number(cmd.turn) || 0
+        });
+        if (ng.samples.length > 10) ng.samples.shift();
+      }
+
+      // 3. Pick best tactical target for escape / endgame engagement
+      const pickRecoveryGoal = (preferAction) => {
+        // In Alliance mode, prioritize rescuing a nearby unshielded endangered ally if any
+        if (preferAction && this.mode === 'alliance') {
+          let bestAlly = null;
+          let bestThreat = 22;
+          for (const other of this.tanks) {
+            if (!other.alive || other.id === tank.id || !this.areAllies(tank, other)) continue;
+            if (!this.hasActiveShield(other) && (other.threatLevel || 0) > bestThreat) {
+              bestThreat = other.threatLevel;
+              bestAlly = other;
+            }
+          }
+          if (bestAlly) return { x: bestAlly.x, y: bestAlly.y };
+        }
+        // Nearest reachable enemy
+        let nearestEnemy = null;
+        let minED = Infinity;
+        for (const other of this.tanks) {
+          if (!other.alive || other.id === tank.id || this.areAllies(tank, other)) continue;
+          const d = Math.hypot(other.x - tank.x, other.y - tank.y);
+          if (d < minED) {
+            minED = d;
+            nearestEnemy = other;
+          }
+        }
+        if (nearestEnemy) return { x: nearestEnemy.x, y: nearestEnemy.y };
+        // Fallback: open neighbor cell center
+        const cell = this.maze.pointToCell(tank.x, tank.y);
+        const neigh = this.maze.getNeighbors(cell.r, cell.c);
+        if (neigh.length > 0) {
+          const pick = neigh[Math.floor(Math.random() * neigh.length)];
+          return this.maze.cellCenter(pick.r, pick.c);
+        }
+        return this.maze.cellCenter(cell.r, cell.c);
+      };
+
+      // 4. Detect persistent Wall-Stuck, Spin-Lock, or Endgame Freeze
+      if (ng.assistTimer <= 0 && ng.cooldownTimer <= 0 && ng.samples.length >= 5) {
+        // Analyze recent 1.0s window (last 5 samples)
+        const n5 = ng.samples.length;
+        const s0 = ng.samples[n5 - 5];
+        const sLast = ng.samples[n5 - 1];
+        const disp10 = Math.hypot(sLast.x - s0.x, sLast.y - s0.y);
+        let sumAbsM = 0;
+        let sumAbsT = 0;
+        let sumAbsDA = 0;
+        for (let i = n5 - 5; i < n5; i++) {
+          sumAbsM += Math.abs(ng.samples[i].m);
+          sumAbsT += Math.abs(ng.samples[i].tr);
+          if (i > n5 - 5) {
+            sumAbsDA += Math.abs(P.normalizeAngle(ng.samples[i].ang - ng.samples[i - 1].ang));
+          }
+        }
+        const avgAbsM = sumAbsM / 5;
+        const avgAbsT = sumAbsT / 5;
+        const sinceFire = this.roundTime - ng.lastFireTime;
+
+        const isWallStuck = disp10 < 12 && avgAbsM > 0.25;
+        const isSpinLocked = disp10 < 15 && (sumAbsDA > 2.0 || avgAbsT > 0.58) && sinceFire > 0.9;
+
+        let isFrozen = false;
+        if (ng.samples.length >= 7 && sinceFire > 1.25) {
+          const sFreeze0 = ng.samples[n5 - 7];
+          const disp14 = Math.hypot(sLast.x - sFreeze0.x, sLast.y - sFreeze0.y);
+          if (disp14 < 12) {
+            // Only intervene if NOT actively holding a clean short-range direct LOS shot!
+            const hasCloseLOS = this.tanks.some(
+              (other) =>
+                other.alive &&
+                other.id !== tank.id &&
+                !this.areAllies(tank, other) &&
+                Math.hypot(other.x - tank.x, other.y - tank.y) < 230 &&
+                P.hasLineOfSight(tank.x, tank.y, other.x, other.y, walls)
+            );
+            if (!hasCloseLOS) isFrozen = true;
+          }
+        }
+
+        if (isWallStuck || isSpinLocked || isFrozen) {
+          ng.assistMode = isFrozen ? 'engage' : 'escape';
+          ng.assistTimer = isFrozen ? 1.85 : 1.05;
+          ng.assistGoal = pickRecoveryGoal(isFrozen);
+          ng.assistStartX = tank.x;
+          ng.assistStartY = tank.y;
+          ng.samples = [];
+
+          // If nose is pinned right into a wall, do a crisp short reverse-and-turn first!
+          const fwdRay = P.raycast(tank.x, tank.y, tank.angle, walls, 0, this.tankRadius + 20);
+          const fwdLen = fwdRay.length ? Math.hypot(fwdRay[0].x2 - fwdRay[0].x1, fwdRay[0].y2 - fwdRay[0].y1) : 99;
+          if (fwdLen < this.tankRadius + 13) {
+            const leftRay = P.raycast(tank.x, tank.y, tank.angle - Math.PI * 0.5, walls, 0, 80);
+            const rightRay = P.raycast(tank.x, tank.y, tank.angle + Math.PI * 0.5, walls, 0, 80);
+            const leftD = leftRay.length ? Math.hypot(leftRay[0].x2 - leftRay[0].x1, leftRay[0].y2 - leftRay[0].y1) : 0;
+            const rightD = rightRay.length ? Math.hypot(rightRay[0].x2 - rightRay[0].x1, rightRay[0].y2 - rightRay[0].y1) : 0;
+            ng.assistBackTimer = 0.28;
+            ng.assistTurnDir = leftD >= rightD ? -1 : 1;
+          } else {
+            ng.assistBackTimer = 0;
+          }
+        }
+      }
+
+      // 5. Execute active smooth corridor-aligned recovery maneuver
+      if (ng.assistTimer > 0) {
+        ng.assistTimer -= dt;
+        const movedSinceStart = Math.hypot(tank.x - ng.assistStartX, tank.y - ng.assistStartY);
+
+        // Hand control right back to AI as soon as it breaks free and sees an enemy!
+        if (ng.assistMode === 'engage' && movedSinceStart > 36) {
+          const seesEnemy = this.tanks.some(
+            (other) =>
+              other.alive &&
+              other.id !== tank.id &&
+              !this.areAllies(tank, other) &&
+              Math.hypot(other.x - tank.x, other.y - tank.y) < 320 &&
+              P.hasLineOfSight(tank.x, tank.y, other.x, other.y, walls)
+          );
+          if (seesEnemy) {
+            ng.assistTimer = 0;
+            ng.cooldownTimer = 0.35;
+            return cmd;
+          }
+        }
+
+        if (ng.assistTimer <= 0) {
+          ng.cooldownTimer = 0.28;
+          return cmd;
+        }
+
+        let move = 0;
+        let turn = 0;
+        if (ng.assistBackTimer > 0) {
+          ng.assistBackTimer -= dt;
+          move = -0.88;
+          turn = ng.assistTurnDir;
+        } else {
+          const goal = ng.assistGoal || pickRecoveryGoal(true);
+          const clearR = this.tankRadius + C.WALL_HALF + 3;
+          const path = this.maze.findPath(tank.x, tank.y, goal.x, goal.y, clearR);
+          let wp = path[0] || goal;
+          for (let i = 0; i < path.length; i++) {
+            if (Math.hypot(path[i].x - tank.x, path[i].y - tank.y) > 15) {
+              wp = path[i];
+              break;
+            }
+          }
+          const wantAng = Math.atan2(wp.y - tank.y, wp.x - tank.x);
+          const diff = P.normalizeAngle(wantAng - tank.angle);
+          turn = Math.max(-1, Math.min(1, diff * 4.4));
+          if (Math.abs(diff) < 0.65) move = 1.0;
+          else if (Math.abs(diff) < 1.25) move = 0.42;
+          else move = 0;
+        }
+
+        return {
+          move,
+          turn,
+          fire: cmd.fire,
+          transferTo: cmd.transferTo,
+          useShield: cmd.useShield,
+          radio: cmd.radio
+        };
+      }
+
+      return cmd;
     }
 
     // Unified Alliance Coordinator Layer:
@@ -1374,6 +1601,9 @@
       if (this.recorder) {
         this.recorder.recordShot(tank.id, opts.type, bounces > 0);
       }
+      if (tank.navGuard) {
+        tank.navGuard.lastFireTime = this.roundTime;
+      }
 
       this.bullets.push({
         x: mx,
@@ -1402,6 +1632,9 @@
 
       if (this.recorder) {
         this.recorder.recordShot(tank.id, 'laser', false);
+      }
+      if (tank.navGuard) {
+        tank.navGuard.lastFireTime = this.roundTime;
       }
 
       for (const seg of segments) {

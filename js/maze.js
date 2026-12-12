@@ -174,10 +174,33 @@
       return res;
     }
 
-    // BFS shortest path returning array of world waypoints [{x, y}]
-    findPath(x1, y1, x2, y2) {
+    // Check if straight segment (ax, ay) -> (bx, by) has full wall-corner clearance for a tank
+    hasCorridorClearance(ax, ay, bx, by, clearance) {
+      const P = TA.Physics;
+      if (!P) return true;
+      const walls = this.walls;
+      for (let i = 0; i < walls.length; i++) {
+        const w = walls[i];
+        if (P.segmentIntersection(ax, ay, bx, by, w.x1, w.y1, w.x2, w.y2)) {
+          return false;
+        }
+        if (clearance > 0) {
+          if (
+            P.pointToSegmentDist(w.x1, w.y1, ax, ay, bx, by) < clearance ||
+            P.pointToSegmentDist(w.x2, w.y2, ax, ay, bx, by) < clearance
+          ) {
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    // BFS shortest path returning array of corner-safe world waypoints [{x, y}]
+    findPath(x1, y1, x2, y2, clearance = 0) {
       const start = this.pointToCell(x1, y1);
       const goal = this.pointToCell(x2, y2);
+      const clearR = clearance > 0 ? clearance : Math.min(18, this.cellSize * 0.24);
       if (start.r === goal.r && start.c === goal.c) {
         return [{ x: x2, y: y2 }];
       }
@@ -221,12 +244,27 @@
       cells.reverse();
 
       const pts = [];
+      const c0 = this.cellCenter(cells[0].r, cells[0].c);
+      const c1 = this.cellCenter(cells[1].r, cells[1].c);
+
+      // Prevent diagonal corner-snagging when starting off-center in cells[0]
+      if (!this.hasCorridorClearance(x1, y1, c1.x, c1.y, clearR)) {
+        const door01 = { x: (c0.x + c1.x) * 0.5, y: (c0.y + c1.y) * 0.5 };
+        if (this.hasCorridorClearance(x1, y1, door01.x, door01.y, clearR * 0.85)) {
+          pts.push(door01);
+        } else if (Math.hypot(x1 - c0.x, y1 - c0.y) > 8) {
+          pts.push(c0);
+          pts.push(door01);
+        }
+      }
+
       for (let i = 1; i < cells.length; i++) {
         pts.push(this.cellCenter(cells[i].r, cells[i].c));
       }
-      if (pts.length > 0) {
-        pts[pts.length - 1] = { x: x2, y: y2 };
-      } else {
+
+      // Keep the goal cell's center before exact (x2, y2) so tanks enter the doorway cleanly instead of ramming the wall
+      const lastPt = pts[pts.length - 1];
+      if (!lastPt || Math.hypot(lastPt.x - x2, lastPt.y - y2) > 10) {
         pts.push({ x: x2, y: y2 });
       }
       return pts;
