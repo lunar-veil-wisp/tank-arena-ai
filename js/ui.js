@@ -1485,13 +1485,16 @@
     renderCodexModal() {
       if (!TA.Suites) return;
 
-      // 1. Mini-tank parade decorative strip
-      const paradeSpecs = C.TANK_POOL.slice(0, 8);
+      // 1. Mini-tank parade decorative strip (top 8 featured stars across both squads)
+      const sRadioParade = TA.Suites.getById('radio_alliance');
+      const paradeSpecs = C.TANK_POOL.slice(0, 14);
       this.els.codexParadeStrip.innerHTML = paradeSpecs
         .map((cfg, idx) => {
-          const flag = C.ALLIANCE_PRESETS[idx % 2].flagColor;
+          const item = sRadioParade.competitors[idx] || cfg;
+          const assigned = sRadioParade.setup.assignments[cfg.id];
+          const flag = assigned === 'team_1' ? '#ef4444' : '#2563eb';
           return `<span class="parade-tank-chip">${TA.createTankSVG(cfg.color, cfg.darkColor, cfg.lightColor, 18, 22, flag)}<span>${this.escapeHtml(
-            (TA.Suites.getById('radio_alliance').competitors[idx] || cfg).name
+            item.name
           )}</span></span>`;
         })
         .join('');
@@ -1504,7 +1507,7 @@
               <div class="codex-bench-title">🔬 源码级算法解剖：为什么 Opus / Carbon / Neon / Minimax / Hy4 这么强？</div>
               <div class="codex-bench-sub">同样一份游戏接口，不同大模型写出的底层几何建模、躲弹数学与团队博弈架构截然不同——以下结论全部来自对 21 份源码的逐函数拆解与多轮无头基准实测。</div>
             </div>
-            <button type="button" class="codex-bench-cta" data-codex-launch="radio_alliance">▶ 立刻观战 4v4 实战</button>
+            <button type="button" class="codex-bench-cta" data-codex-launch="radio_alliance">▶ 立刻观战 7v7 实战</button>
           </div>
 
           <div class="deepdive-grid">
@@ -1678,10 +1681,10 @@
       this.els.codexTabRadio.innerHTML = `
         <div class="codex-bench-banner">
           <div>
-            <div class="codex-bench-title">📡 通信协同联盟 4v4 · 无头实测基准（20 局 · 23,807 次电台协商 · 3,515 ticks/s · 0 报错）</div>
-            <div class="codex-bench-sub">默认首发 8 大通信 AI（红旗 vs 蓝盾）；点击右侧「⚙ 阵容与联盟编队」将坦克数调至 9~16 辆，即可直接把 <strong>Opus 5.5 H、Sonnet、Carbon H、Neon ExHIGH、GPT 6Luna High</strong> 等 8 大候补诸神拖入通信联盟同台竞技！</div>
+            <div class="codex-bench-title">📡 通信协同联盟 7v7 全明星 · 无头实测基准（10 局 · 9,711 次电台协商 · 0 报错 · 0 作废）</div>
+            <div class="codex-bench-sub">默认首发 14 大全明星（红旗 7 坦含 <strong>Opus 5.5 H / Sonnet / MiNimax_M4 ExH</strong> vs 蓝盾 7 坦含 <strong>Carbon H / Neon ExHIGH / GPT 6Luna High</strong>）；实测击杀 37:36 极度焦灼，蓝盾凭借 <strong>24:4 隔空传盾与递枪</strong>以 8:2 胜出！</div>
           </div>
-          <button type="button" class="codex-bench-cta" data-codex-launch="radio_alliance">▶ 切到 4v4 通信联盟观战</button>
+          <button type="button" class="codex-bench-cta" data-codex-launch="radio_alliance">▶ 切到 7v7 通信联盟观战</button>
         </div>
         <div class="codex-grid">${buildCardsHtml(sRadio, {
           team_1: { name: '红旗联盟', color: '#dc2626' },

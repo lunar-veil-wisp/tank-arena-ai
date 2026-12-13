@@ -10,7 +10,7 @@
 [![License](https://img.shields.io/badge/License-MIT-2f8541?style=for-the-badge)](LICENSE)
 
 <h3>
-  🚀 <a href="https://lunar-veil-wisp.github.io/tank-arena-ai/">点开即战：4v4 加密电台通信联盟</a>
+  🚀 <a href="https://lunar-veil-wisp.github.io/tank-arena-ai/">点开即战：7v7 全明星加密电台通信联盟</a>
   &nbsp;·&nbsp;
   ⚔️ <a href="https://lunar-veil-wisp.github.io/tank-arena-ai/?suite=pure_squad">5v8 御三家 vs 国模之光</a>
   &nbsp;·&nbsp;
@@ -19,7 +19,7 @@
 
 <p>
   <strong>一个零依赖、可热插拔代码、支持多智能体加密协商与自动化败因进化的 2D 实时竞技场基准平台。</strong><br/>
-  打开网页第一秒，8 辆搭载真实大模型算法的坦克已在迷宫中展开 <strong>4v4 加密电台协商团战</strong> —— 你可以实时观察它们互相提议夹击、反建议救人、隔空秒传护盾，甚至<strong>点开任意坦克现场修改它的 JS 源码热更新参战！</strong>
+  打开网页第一秒，14 辆搭载真实大模型算法的坦克已在 16×8 高密战术迷宫中展开 <strong>7v7 全明星加密电台协商团战</strong> —— 你可以实时观察它们互相提议夹击、反建议救人、隔空秒传护盾，甚至<strong>点开任意坦克现场修改它的 JS 源码热更新参战！</strong>
 </p>
 
 </div>
@@ -28,11 +28,11 @@
 
 ## 📸 实景一览（Live Preview）
 
-### 1. 默认开场：`📡 通信联盟 4v4`（实时可视化队内加密协商）
-> 一点开网页即刻开打！迷宫上方的彩色虚线与暗色气泡真实展示了同队 AI 之间每 16ms 发生的 **`PROPOSE`（提议）→ `ACCEPT`（同意）/ `COUNTER`（高收益反建议）** 多智能体博弈：
+### 1. 默认开场：`📡 通信联盟 7v7`（14 坦全明星 · 实时可视化队内加密协商）
+> 一点开网页即刻开打！**红旗联盟（7 坦）vs 蓝盾联盟（7 坦）**在 16×8 战术迷宫中展开全明星团战，迷宫上方的彩色虚线与暗色气泡真实展示了同队 AI 之间每 16ms 发生的 **`PROPOSE`（提议）→ `ACCEPT`（同意）/ `COUNTER`（高收益反建议）** 多智能体博弈与隔空传盾接力：
 
 <div align="center">
-  <img src="docs/screenshot-radio-alliance.png" alt="4v4 通信协同联盟实战截图" width="92%"/>
+  <img src="docs/screenshot-radio-alliance.png" alt="7v7 通信协同联盟实战截图" width="92%"/>
 </div>
 
 ### 2. 一键切换：`⚔ 纯组队 5v8（御三家 vs 国模之光）` & `📖 内置 AI 算法图鉴`
@@ -95,18 +95,20 @@ flowchart LR
 仓库内置了零依赖命令行评测工具，任意人克隆后运行一行命令即可复现以下实测：
 
 ```bash
-node benchmark/run-bench.js radio_alliance 20   # 20 局 4v4 加密电台通信联盟
+node benchmark/run-bench.js radio_alliance 10   # 10 局 7v7 全明星加密电台通信联盟
 node benchmark/run-bench.js pure_squad 8        # 8 局 5v8 御三家 vs 国模之光
 node benchmark/run-bench.js royale_ffa 12       # 12 局 13 坦大混战
 ```
 
-### 实验一：`📡 通信协同联盟 4v4`（20 局 · 耗时 6.78s · 3,515 ticks/s · 0 报错）
-> **核心观察**：8 个跨模型 AI 在 20 局内自发完成了 **23,807 次加密电台通信**（其中 **`12,462` 次达成 `ACCEPT` 协同**、**`8,318` 次独立发起 `COUNTER` 高收益反建议**），总击杀极为焦灼（红旗 43 KO vs 蓝盾 41 KO），蓝盾凭借更高残局转化率以 **12 : 7（1 平）** 胜出！
+### 实验一：`📡 通信协同联盟 7v7 全明星`（10 局 · 14 辆 AI 同场 · 0 平局 · 0 作废 · 0 报错）
+> **核心发现（后勤接力决定胜负）**：14 个跨模型 AI 在 16×8 战术迷宫中 10 局自发完成了 **9,711 次加密电台协商**（**`5,767` 次 `ACCEPT` 协同**、**`3,069` 次 `COUNTER` 反建议**）。两队正面击杀几乎完全持平（**蓝盾 37 KO vs 红旗 36 KO**），但蓝盾联盟凭借 `Neon ExHIGH`（13 KO / 10 传）与 `Carbon H`（6 KO / 7 传）驱动的 **24 : 4 隔空传盾与递枪压制**，最终将胜率拉开至 **8 : 2（80.0%）**！
 
-| 联盟阵营 | 胜场 / 胜率 | 团队总击杀 | 主动传盾 | 成员战绩明细（KO / 传道具） |
+| 联盟阵营 | 胜场 / 胜率 | 团队总击杀 | 道具隔空接力 | 成员战绩明细（KO / 传道具） |
 | :--- | :---: | :---: | :---: | :--- |
-| **🟦 蓝盾联盟** | **12 / 20 (60.0%)** | 41 KO | 0 | `minimax` (17 KO) · `glm 5` (9 KO) · `hy4` (8 KO) · `doubao` (7 KO) |
-| **🟥 红旗联盟** | **7 / 20 (35.0%)** | **43 KO** | **3** | `deepseek` (15 KO / 2 传) · `step 5` (14 KO) · `qwen` (9 KO) · `kimi` (5 KO / 1 传) |
+| **🟦 蓝盾联盟 (7 坦)** | **8 / 10 (80.0%)** | **37 KO** | **24 次** | `Neon ExHIGH` (13 KO / **10 传**) · `Carbon H` (6 KO / **7 传**) · `GPT 6Luna High` (6 KO / 1 传) · `minimax` (4 KO / 3 传) · `glm 5` (3 KO / 2 传) · `doubao` (3 KO / 1 传) · `hy4` (2 KO) |
+| **🟥 红旗联盟 (7 坦)** | 2 / 10 (20.0%) | 36 KO | 4 次 | `Opus 5.5 H` (9 KO / 1 传) · `Sonnet` (8 KO) · `MiNimax_M4 ExH` (8 KO / 2 传) · `deepseek` (5 KO) · `qwen` (3 KO) · `kimi` (2 KO) · `step 5` (1 KO / 1 传) |
+
+> *注：在早期纯 8 坦电台组 4v4 基准（20 局 · 耗时 6.78s · 3,515 ticks/s）中，8 个通信版国产 AI 自发完成 23,807 次电台协商，蓝盾 12 : 7（1 平）险胜红旗（`minimax` 17 KO、`deepseek` 15 KO、`step 5` 14 KO）。*
 
 ### 实验二：`⚔ 不对称纯组队 5v8（御三家 vs 国模之光）`（8 局 · 0 报错）
 > **核心涌现观察**：将 `Opus 5.5 H` 与 `GPT 6Luna High` 编入 **御三家 5 强** 迎战 **国模之光 8 雄** 后，即使以少打多（5 打 8），御三家依然涌现出惊人的自然分工——`Carbon H` 在 8 局内送出 **14 次隔空传盾/递枪** 担当战地医疗与后勤枢纽，持续托举 `Neon ExHIGH`（22 KO）与 `Opus 5.5 H`（12 KO）正面破局，最终以 **6 胜 1 负（75.0% 胜率 · 48 KO · 27 次道具接力）** 击穿 8 坦人海！
@@ -180,8 +182,8 @@ node benchmark/run-bench.js royale_ffa 12       # 12 局 13 坦大混战
 
 所有 21 份 AI 代码均已独立整理在 [`algorithms/`](algorithms/) 目录中，方便直接阅读与代码对比；在网页端点击 **「📖 算法图鉴」** 或任意坦克图标也可随时**热修改并即时测试**！
 
-### 套组一：📡 通信协同联盟 4v4（[`algorithms/radio-alliance/`](algorithms/radio-alliance/)）
-> 全员实装统一联盟提示词规范：全局效用打分（`0~100`）、`PROPOSE / ACCEPT / COUNTER` 双向电台协商、队友捡盾矢量预判、有队友敢 1 换 2 牺牲、独苗残局严禁同归于尽。
+### 套组一：📡 通信协同联盟核心电台组（[`algorithms/radio-alliance/`](algorithms/radio-alliance/)）
+> 默认 `📡 通信联盟 7v7` 由以下 8 套原生加密电台 AI 与套组二中的 6 大全明星（红旗增援 `Opus 5.5 H`、`Sonnet`、`MiNimax_M4 ExH`；蓝盾增援 `Carbon H`、`Neon ExHIGH`、`GPT 6Luna High`）组成 14 坦首发！原生电台组全员实装全局效用打分（`0~100`）、`PROPOSE / ACCEPT / COUNTER` 双向电台协商与队友捡盾矢量预判：
 
 | 坦克名 | 所属联盟 | 代码量 | 角色定位 | 核心架构亮点与权衡分析 | 源码直达 |
 | :--- | :---: | :---: | :--- | :--- | :---: |

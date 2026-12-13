@@ -304,15 +304,19 @@
       }
 
       if (config.tankNames && typeof config.tankNames === 'object') {
+        const suitePrefix = this.activeSuiteId || 'radio_alliance';
         for (const comp of this.allCompetitors) {
           if (config.tankNames[comp.id] && config.tankNames[comp.id].trim()) {
             comp.name = config.tankNames[comp.id].trim().slice(0, 14);
-            const saved = TA.Sandbox.loadSaved(comp.id);
-            TA.Sandbox.save(comp.id, {
-              name: comp.name,
-              code: saved && saved.isCustom ? saved.code : comp.code,
-              isCustom: !!(saved && saved.isCustom)
-            });
+            const storageKey = `${suitePrefix}_${comp.id}`;
+            const saved = TA.Sandbox.loadSaved(storageKey);
+            if (saved && saved.isCustom) {
+              TA.Sandbox.save(storageKey, {
+                name: comp.name,
+                code: saved.code,
+                isCustom: true
+              });
+            }
           }
         }
       }

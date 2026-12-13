@@ -8,8 +8,8 @@
  *
  * Usage:
  *   node benchmark/run-bench.js                     # runs radio_alliance (10 games)
- *   node benchmark/run-bench.js radio_alliance 20   # 4v4 encrypted radio alliance
- *   node benchmark/run-bench.js pure_squad 10       # 3v10 asymmetric squad battle
+ *   node benchmark/run-bench.js radio_alliance 12   # 7v7 14-tank all-star encrypted radio alliance
+ *   node benchmark/run-bench.js pure_squad 10       # 5v8 asymmetric squad battle (御三家 vs 国模之光)
  *   node benchmark/run-bench.js royale_ffa 10       # 13-tank Free-for-All Battle Royale
  *   node benchmark/run-bench.js all 10              # run all 3 suites sequentially
  */
