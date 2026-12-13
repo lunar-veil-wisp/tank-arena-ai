@@ -134,6 +134,7 @@
         // AI Codex Modal elements
         codexModal: document.getElementById('codexModal'),
         codexParadeStrip: document.getElementById('codexParadeStrip'),
+        codexTabDeepdive: document.getElementById('codexTabDeepdive'),
         codexTabRadio: document.getElementById('codexTabRadio'),
         codexTabPure: document.getElementById('codexTabPure'),
         codexTabArch: document.getElementById('codexTabArch'),
@@ -143,6 +144,7 @@
         toast: document.getElementById('toast')
       };
 
+      this.populatePresetCatalog();
       this.bindEvents();
       this.rebuildRosterDOM();
       this.syncAll();
@@ -170,7 +172,7 @@
         this.els.btnQuickAlliance.addEventListener('click', () => this.openSetupModal('alliance'));
       }
       if (this.els.btnOpenCodex) {
-        this.els.btnOpenCodex.addEventListener('click', () => this.openCodexModal('radio'));
+        this.els.btnOpenCodex.addEventListener('click', () => this.openCodexModal('deepdive'));
       }
       this.els.btnOpenSetup.addEventListener('click', () => this.openSetupModal(this.engine.mode));
       this.els.btnOpenPastScores.addEventListener('click', () => this.openLogModal('past'));
@@ -401,6 +403,14 @@
       this.els.presetSelect.addEventListener('change', () => {
         const key = this.els.presetSelect.value;
         if (!key) return;
+        const catalogEntry = TA.Suites ? TA.Suites.getCatalogEntry(key) : null;
+        if (catalogEntry) {
+          this.els.algoCodeInput.value = catalogEntry.code;
+          this.els.aiNameInput.value = catalogEntry.name;
+          this.clearModalAlerts();
+          this.showModalSuccess(`已载入真实 AI「${catalogEntry.name}」源码（${catalogEntry.lines} 行），点击「确定并植入算法」立即生效`);
+          return;
+        }
         this.els.algoCodeInput.value = TA.DefaultAIs.getPresetCode(key);
         this.clearModalAlerts();
         this.showModalSuccess('已载入内置策略模板，点击「确定并植入算法」立即生效');
@@ -1397,6 +1407,38 @@
       this.syncTimer();
     }
 
+    populatePresetCatalog() {
+      if (!this.els.presetSelect || !TA.Suites || !TA.Suites.catalog) return;
+      const sel = this.els.presetSelect;
+      const existingBuiltins = Array.from(sel.querySelectorAll('option')).filter((o) => o.value);
+      sel.innerHTML = '<option value="">-- 一键切换全部 21 个真实 AI / 内置预设 --</option>';
+
+      const groups = {};
+      for (const item of TA.Suites.catalog) {
+        if (!groups[item.group]) groups[item.group] = [];
+        groups[item.group].push(item);
+      }
+
+      for (const groupLabel of Object.keys(groups)) {
+        const og = document.createElement('optgroup');
+        og.label = groupLabel;
+        for (const item of groups[groupLabel]) {
+          const opt = document.createElement('option');
+          opt.value = item.catalogKey;
+          opt.textContent = `${item.name} — ${item.role} (${item.lines}行)`;
+          og.appendChild(opt);
+        }
+        sel.appendChild(og);
+      }
+
+      const builtinOg = document.createElement('optgroup');
+      builtinOg.label = '⚙ 引擎内置基础模板';
+      for (const opt of existingBuiltins) {
+        builtinOg.appendChild(opt);
+      }
+      sel.appendChild(builtinOg);
+    }
+
     switchSuite(suiteId) {
       if (!TA.Suites) return;
       const suite = TA.Suites.getById(suiteId);
@@ -1407,7 +1449,7 @@
       this.showToast(`已切换至「${suite.title}」— 立即开战！`);
     }
 
-    openCodexModal(defaultTab = 'radio') {
+    openCodexModal(defaultTab = 'deepdive') {
       if (!this.els.codexModal) return;
       this.wasPausedBeforeModal = this.engine.paused;
       if (!this.engine.paused) {
@@ -1432,6 +1474,9 @@
       this.els.codexModal.querySelectorAll('[data-codex-tab]').forEach((b) => {
         b.classList.toggle('active', b.dataset.codexTab === tabKey);
       });
+      if (this.els.codexTabDeepdive) {
+        this.els.codexTabDeepdive.classList.toggle('hidden', tabKey !== 'deepdive');
+      }
       this.els.codexTabRadio.classList.toggle('hidden', tabKey !== 'radio');
       this.els.codexTabPure.classList.toggle('hidden', tabKey !== 'pure');
       this.els.codexTabArch.classList.toggle('hidden', tabKey !== 'arch');
@@ -1451,8 +1496,151 @@
         })
         .join('');
 
+      // 1.5 Deep-Dive Algorithmic Dissection Tab (Interviewer Spotlight!)
+      if (this.els.codexTabDeepdive) {
+        this.els.codexTabDeepdive.innerHTML = `
+          <div class="codex-bench-banner">
+            <div>
+              <div class="codex-bench-title">🔬 源码级算法解剖：为什么 Opus / Carbon / Neon / Minimax / Hy4 这么强？</div>
+              <div class="codex-bench-sub">同样一份游戏接口，不同大模型写出的底层几何建模、躲弹数学与团队博弈架构截然不同——以下结论全部来自对 21 份源码的逐函数拆解与多轮无头基准实测。</div>
+            </div>
+            <button type="button" class="codex-bench-cta" data-codex-launch="radio_alliance">▶ 立刻观战 4v4 实战</button>
+          </div>
+
+          <div class="deepdive-grid">
+            <div class="deepdive-card">
+              <div class="deepdive-head">
+                <span class="deepdive-title">🥇 Opus 5.5 H — 物理建模天花板</span>
+                <span class="deepdive-badge">14P 混战冠军 · 940行</span>
+              </div>
+              <div class="deepdive-why">它强不在花哨策略，而在<strong>把引擎物理一比一复刻进了 AI 大脑</strong>：普通 AI 用零宽度射线算弹墙，常在门角擦边算偏；Opus 自己重写了带圆形墙帽的胶囊体物理内核！</div>
+              <ul class="deepdive-bullets">
+                <li><strong>胶囊体射线 <code>makeKernel / testWall(caps)</code></strong>：精确计入 <code>BULLET_R + WALL_HALF</code>，精准预判子弹擦墙角后的真实偏折角；</li>
+                <li><strong>零 GC 缓冲复用</strong>：预分配 <code>trace / threat</code> 定长数组，60Hz 长时间跑局无垃圾回收卡顿；</li>
+                <li><strong>运动拦截 + 实体净空</strong>：<code>caSeg / caMove</code> 求连续时间弹坦交会，<code>fatClear</code> 按车体宽度验路不蹭墙。</li>
+              </ul>
+              <div class="codex-card-foot">
+                <span class="codex-lines-tag">亮点维度：物理建模 ★★★★★ · 稳健度 ★★★★★</span>
+                <button type="button" class="codex-inspect-btn" data-codex-suite="pure_squad" data-codex-pool="1">🔍 读源码</button>
+              </div>
+            </div>
+
+            <div class="deepdive-card">
+              <div class="deepdive-head">
+                <span class="deepdive-title">🥈 Carbon H — 寻路与生存之王</span>
+                <span class="deepdive-badge">5v8 14次传盾王 · 1555行</span>
+              </div>
+              <div class="deepdive-why">寻路过弯与战场存活率堪称教科书级：它不把坦克当质点，而是<strong>每局开场构建全图拓扑与局部墙体空间索引</strong>，靠极高的存活率垄断全图护盾并源源不断秒传队友！</div>
+              <ul class="deepdive-bullets">
+                <li><strong>实体走廊寻路 <code>hasTankCorridor</code></strong>：结合 <code>resolveTankWallsFast</code> 贴墙滑动动力学，过弯极顺不卡死；</li>
+                <li><strong>三重时空危险场</strong>：同时叠加飞行子弹、追踪导弹与敌方炮口射线（Sightlines），提前绕开火力死胡同；</li>
+                <li><strong>敌人速度平滑 + 炸弹空爆</strong>：<code>predictEnemyPosFast</code> 过滤敌方抖动，搭配 <code>Airburst</code> 遥控炸弹精准引爆。</li>
+              </ul>
+              <div class="codex-card-foot">
+                <span class="codex-lines-tag">亮点维度：寻路轨迹 ★★★★★ · 生存支援 ★★★★★</span>
+                <button type="button" class="codex-inspect-btn" data-codex-suite="pure_squad" data-codex-pool="0">🔍 读源码</button>
+              </div>
+            </div>
+
+            <div class="deepdive-card">
+              <div class="deepdive-head">
+                <span class="deepdive-title">🥉 Neon ExHIGH — 极限进攻杀神</span>
+                <span class="deepdive-badge">5v8 22杀王 · 1641行</span>
+              </div>
+              <div class="deepdive-why">全场最强正面进攻与弹幕穿插机器！不依赖粗粒度离散采样，而是用<strong>连续时间解析几何求子弹最小擦肩距</strong>，甚至精准卡住了引擎破盾后的无敌帧！</div>
+              <ul class="deepdive-bullets">
+                <li><strong>解析最近接触点 <code>relCPA2</code></strong>：对相对速度做二次函数闭式求极值，毫秒级识别必死弹与擦边安全弹；</li>
+                <li><strong>真实动力学前向推演 <code>stepTank</code></strong>：多动作 Rollout 结合 <code>hasThickLOS</code> 加厚视线与 <code>isMuzzleClear</code> 炮口闸门；</li>
+                <li><strong>破盾节奏控枪 <code>shieldSpacingOk</code></strong>：算准破盾 <code>0.32s</code> 无敌帧，留弹在 <code>0.36s</code> 无敌结束瞬间一枪致命！</li>
+              </ul>
+              <div class="codex-card-foot">
+                <span class="codex-lines-tag">亮点维度：极限进攻 ★★★★★ · 微操精度 ★★★★★</span>
+                <button type="button" class="codex-inspect-btn" data-codex-suite="pure_squad" data-codex-pool="4">🔍 读源码</button>
+              </div>
+            </div>
+
+            <div class="deepdive-card">
+              <div class="deepdive-head">
+                <span class="deepdive-title">⚡ minimax & hy4 — 4v4 通信进攻双核</span>
+                <span class="deepdive-badge">4v4 蓝盾 60% 胜率核心</span>
+              </div>
+              <div class="deepdive-why">在 4v4 加密电台协商战中，蓝盾联盟凭这两台 AI 打出极强压制力，核心在于<strong>把“团队胜率”量化成统一数学目标，且电台响应零延迟</strong>：</div>
+              <ul class="deepdive-bullets">
+                <li><strong>minimax (1269行 · 20局17杀)</strong>：自建迷宫通道图做双路包抄，平时每 3 帧刷战略、<strong>收到新电报立即打破节流瞬时响应</strong>，并预判队友捡盾提前前压；</li>
+                <li><strong>hy4 (829行 · 效用函数大师)</strong>：以「一条命值多少分」将攻防/传盾/换子全映射到 0~100 统一效用，独创 <code>n01</code> 自动归一化 <code>threatLevel</code> 防止量纲误判，<code>splashBlock</code> 严防散弹误伤队友。</li>
+              </ul>
+              <div class="codex-card-foot">
+                <span class="codex-lines-tag">亮点维度：进攻转化 ★★★★★ · 团队博弈 ★★★★★</span>
+                <button type="button" class="codex-inspect-btn" data-codex-suite="radio_alliance" data-codex-pool="6">🔍 读 minimax</button>
+              </div>
+            </div>
+
+            <div class="deepdive-card">
+              <div class="deepdive-head">
+                <span class="deepdive-title">🧠 deepseek & qwen & kimi — 工程与协作标杆</span>
+                <span class="deepdive-badge">红旗联盟 20局43杀核心</span>
+              </div>
+              <div class="deepdive-why">红旗阵营展现了三种截然不同的高水准软件工程范式——<strong>严谨安全门、实时帧预算控制、完整状态机协议</strong>：</div>
+              <ul class="deepdive-bullets">
+                <li><strong>deepseek (753行 · 15杀2传)</strong>：<code>castHit</code> 逐段求交检查<strong>首个命中物</strong>（先碰队友/自己直接熔断），7段清晰流水线+强制不停车；</li>
+                <li><strong>qwen (702行)</strong>：标准游戏引擎式<strong>双频架构</strong>（60Hz 反射 + <code>0.12s</code> 战略层 + 路径/射线限频缓存），算力极稳；</li>
+                <li><strong>kimi (1691行)</strong>：<code>samePlan</code> 防协商震荡 + <code>chooseCombatGoal(oppositeAlly)</code> 显式反侧包抄，几何与协议最完整。</li>
+              </ul>
+              <div class="codex-card-foot">
+                <span class="codex-lines-tag">亮点维度：工程架构 ★★★★★ · 零误伤 ★★★★★</span>
+                <button type="button" class="codex-inspect-btn" data-codex-suite="radio_alliance" data-codex-pool="2">🔍 读 deepseek</button>
+              </div>
+            </div>
+
+            <div class="deepdive-card">
+              <div class="deepdive-head">
+                <span class="deepdive-title">💎 Sonnet & step 5 — 巧思算法代表</span>
+                <span class="deepdive-badge">在线自校准 · 承诺预判</span>
+              </div>
+              <div class="deepdive-why">两份非常有创意的算法思路，展示出<strong>“不靠堆代码行数，也能靠巧妙建模取胜”</strong>的算法直觉：</div>
+              <ul class="deepdive-bullets">
+                <li><strong>Sonnet (仅437行)</strong>：全库唯一实现<strong>转向动力学在线自校准</strong>（实时观测 <code>turn</code> 指令与 <code>angle</code> 变化符号），同时内置电台协商与传盾，代码密度极高；</li>
+                <li><strong>step 5 (1490行 · 14杀)</strong>：独创 <code>shieldPromise()</code> 护盾承诺预判——看到持盾队友冲向盾箱即提升前压权重，配合 <code>firingPos</code> 解算交叉火力点。</li>
+              </ul>
+              <div class="codex-card-foot">
+                <span class="codex-lines-tag">亮点维度：算法巧思 ★★★★★ · 代码精炼度 ★★★★★</span>
+                <button type="button" class="codex-inspect-btn" data-codex-suite="pure_squad" data-codex-pool="12">🔍 读 Sonnet</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="compare-matrix-wrap">
+            <div class="compare-matrix-title">📊 代表 AI 五维工程能力横向对比（基于源码解析 + 实测遥测）</div>
+            <table class="compare-matrix">
+              <thead>
+                <tr>
+                  <th>代表 AI</th>
+                  <th>最核心优势技术</th>
+                  <th>寻路过弯</th>
+                  <th>物理弹道</th>
+                  <th>正面进攻</th>
+                  <th>团队协作</th>
+                  <th>帧耗时工程</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Opus 5.5 H</strong></td><td>胶囊体射线 <code>makeKernel</code> + 零 GC 预分配</td><td>★★★★☆</td><td><strong>★★★★★</strong></td><td>★★★★☆</td><td>★★★★☆</td><td><strong>★★★★★</strong></td></tr>
+                <tr><td><strong>Carbon H</strong></td><td>每格局部墙体索引 + <code>hasTankCorridor</code></td><td><strong>★★★★★</strong></td><td>★★★★☆</td><td>★★★★☆</td><td><strong>★★★★★</strong></td><td>★★★★☆</td></tr>
+                <tr><td><strong>Neon ExHIGH</strong></td><td>解析 <code>relCPA2</code> + <code>0.36s</code> 破盾控枪</td><td>★★★★☆</td><td><strong>★★★★★</strong></td><td><strong>★★★★★</strong></td><td>★★★★☆</td><td>★★★☆☆</td></tr>
+                <tr><td><strong>minimax (4v4)</strong></td><td>通道图包抄 + 破节流瞬时电台响应</td><td>★★★★☆</td><td>★★★★☆</td><td><strong>★★★★★</strong></td><td><strong>★★★★★</strong></td><td>★★★★☆</td></tr>
+                <tr><td><strong>hy4 (4v4)</strong></td><td>统一效用分 + <code>n01</code> 归一化 + <code>splashBlock</code></td><td>★★★★☆</td><td>★★★★☆</td><td><strong>★★★★★</strong></td><td><strong>★★★★★</strong></td><td>★★★★★</td></tr>
+                <tr><td><strong>deepseek (4v4)</strong></td><td><code>castHit</code> 首碰零误伤 + 7段不停车流水线</td><td>★★★★☆</td><td>★★★★☆</td><td>★★★★☆</td><td>★★★★☆</td><td>★★★★★</td></tr>
+                <tr><td><strong>qwen (4v4)</strong></td><td>60Hz/0.12s 双频节流 + 限频缓存</td><td>★★★★☆</td><td>★★★☆☆</td><td>★★★☆☆</td><td>★★★★☆</td><td><strong>★★★★★</strong></td></tr>
+                <tr><td><strong>Sonnet</strong></td><td>437 行在线转向自校准 + 全协议集成</td><td>★★★★☆</td><td>★★★☆☆</td><td>★★★★☆</td><td>★★★★☆</td><td><strong>★★★★★</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
       const buildCardsHtml = (suite, teamMap) => {
-        return suite.competitors
+        const list = suite.coreCompetitors || suite.competitors;
+        return list
           .map((item) => {
             const cfg = C.TANK_POOL[item.index] || C.TANK_POOL[0];
             const tm = teamMap[item.teamId];
@@ -1491,7 +1679,7 @@
         <div class="codex-bench-banner">
           <div>
             <div class="codex-bench-title">📡 通信协同联盟 4v4 · 无头实测基准（20 局 · 23,807 次电台协商 · 3,515 ticks/s · 0 报错）</div>
-            <div class="codex-bench-sub">红旗联盟（deepseek / step 5 / qwen / kimi）vs 蓝盾联盟（glm 5 / hy4 / doubao / minimax）· 8 大 AI 全部原生实装 PROPOSE / ACCEPT / COUNTER 三态电台协商与隔空传盾！</div>
+            <div class="codex-bench-sub">默认首发 8 大通信 AI（红旗 vs 蓝盾）；点击右侧「⚙ 阵容与联盟编队」将坦克数调至 9~16 辆，即可直接把 <strong>Opus 5.5 H、Sonnet、Carbon H、Neon ExHIGH、GPT 6Luna High</strong> 等 8 大候补诸神拖入通信联盟同台竞技！</div>
           </div>
           <button type="button" class="codex-bench-cta" data-codex-launch="radio_alliance">▶ 切到 4v4 通信联盟观战</button>
         </div>

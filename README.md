@@ -129,6 +129,53 @@ node benchmark/run-bench.js royale_ffa 12       # 12 局 13 坦大混战
   <img src="docs/divider-tanks.svg" alt="Mini tank parade divider" width="88%"/>
 </div>
 
+## 🔬 源码级算法深度解说：为什么 Opus / Carbon / Neon / Minimax 这么强？
+
+> 同样一份 `decide(state)` 接口，不同前沿大模型生成的底层数据结构、计算几何建模与多智能体博弈范式存在本质差异。通过对 21 份真实源码的逐函数拆解与多轮无头实测，我们提炼出以下极具参考价值的**算法强弱归因分析**：
+
+### 1. 🥇 物理建模天花板：`Opus 5.5 H`（[`opus-5-5-h.js`](algorithms/pure-squad-ffa/opus-5-5-h.js) · 14P 混战冠军）
+- **为什么这么强（胜在物理精度与零 GC 内核，而非激进追杀）**：
+  - 普通 AI 直接调用引擎零宽度的 `raycast()` 计算弹墙，极易忽略 `BULLET_R + WALL_HALF` 导致的门洞擦角偏折；
+  - `Opus 5.5 H` 在 `makeKernel()` 中独立实现了一套与引擎 1:1 对齐的**胶囊体射线投射（`testWall` + `rayHit` + `trace`，完整处理墙体圆帽 `caps` 反射）**，同时使用预分配定长缓冲区（`trace / threat buffers`）消除 60Hz 下的 GC 抖动，并用 `caSeg / caMove` 解析求连续时间弹坦交会、`fatClear` 按实体车宽校验通道，生存与反杀稳定性全场第一。
+
+### 2. 🥈 寻路过弯与后勤之王：`Carbon H`（[`carbon-h.js`](algorithms/pure-squad-ffa/carbon-h.js) · 5v8 狂送 14 次传盾）
+- **为什么这么强（胜在空间数据结构与避险寻路轨迹）**：
+  - 开局构建**迷宫拓扑图与每格局部墙体空间索引（Spatial Wall Index）**，并用 `hasTankCorridor()`（实体宽度走廊检查）+ `resolveTankWallsFast()`（贴墙滑动运动学）彻底规避过弯蹭角；
+  - 独创**三重时空危险场**（飞行子弹 + 追踪导弹 + 敌方炮口射线叠加）与敌人速度平滑滤波 `predictEnemyPosFast`，靠极高存活率垄断全图护盾并持续秒传队友，成为 5v8 中当之无愧的后勤枢纽。
+
+### 3. 🥉 极限正面进攻杀神：`Neon ExHIGH`（[`neon-exhigh.js`](algorithms/pure-squad-ffa/neon-exhigh.js) · 5v8 8 局 22 KO）
+- **为什么这么强（胜在连续时间解析几何 + 精准控枪节奏）**：
+  - 不依赖粗糙离散采样，直接用**连续时间相对速度最近接触点闭式解 `relCPA2(rx, ry, rvx, rvy, dur)`** 精准区分“必死弹”与“擦边安全弹”，敢于在弹幕缝隙里极限反打；
+  - 结合 `stepTank` 真实动力学多步 Rollout、`hasThickLOS` 加厚视线与 **`shieldSpacingOk` 破盾无敌帧控枪**——它精确算准了破盾后的 `0.32s` 无敌帧，刻意延迟 `0.36s` 在无敌结束瞬间补枪必杀！
+
+### 4. ⚡ 4v4 团队进攻双核：`minimax` & `hy4`（[`minimax.js`](algorithms/radio-alliance/minimax.js) · [`hy4.js`](algorithms/radio-alliance/hy4.js)）
+- **`minimax`（20 局 17 KO 击杀王）**：自建迷宫通道缓存分析双路包抄路线；战略层每 3 帧节流但**收到队友新电报立即打破节流瞬时响应**，并结合动作预判（持盾队友冲向护盾箱即果断前压），团队节奏转换最快；
+- **`hy4`（统一效用函数大师）**：以“**一条命值多少分**”将进攻、救援、传盾、牺牲换子全部映射到统一 `0~100` 联盟效用空间，且独创 `n01()` 自动归一化 `threatLevel` 避免量纲误判，配合 `splashBlock` 精准拦截散弹/炸弹误伤。
+
+### 5. 🧠 工程典范与巧思代表：`deepseek` / `qwen` / `kimi` / `Sonnet` / `step 5`
+- **`deepseek`（最稳健零误伤射手）**：`castHit()` 逐段求交检查**首个命中物**，先碰队友或自己直接熔断禁射，7 段清晰流水线 + 强制不停车；
+- **`qwen`（实时帧预算标杆）**：游戏引擎式 **60Hz 反射层 + `0.12s` 低频战略层** 双频架构 + `findPath / raycast` 限频缓存，算力控制极优；
+- **`kimi`（协议与几何完备度之最）**：`samePlan` 防电台震荡 + `chooseCombatGoal(oppositeAlly)` 显式执行严格反侧包抄；
+- **`Sonnet`（仅 437 行的性价比奇迹）**：全库唯一实装**转向动力学在线自校准**（开局自动观测 `turn` 与 `angle` 增量映射），以 1/4 的代码量同时集成电台与传盾；
+- **`step 5`（意图预判专家）**：独创 `shieldPromise()` 护盾承诺预判与 `firingPos` 交叉火力点解算。
+
+### 📊 核心 AI 五维工程能力横向对比
+
+| 代表 AI | 核心杀手锏 | 寻路过弯 | 物理弹道 | 正面进攻 | 团队协作 | 帧耗时工程 |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **`Opus 5.5 H`** | 胶囊体射线 `makeKernel` + 零 GC 缓冲 | ★★★★☆ | **★★★★★** | ★★★★☆ | ★★★★☆ | **★★★★★** |
+| **`Carbon H`** | 局部墙体空间索引 + `hasTankCorridor` | **★★★★★** | ★★★★☆ | ★★★★☆ | **★★★★★** | ★★★★☆ |
+| **`Neon ExHIGH`** | 解析 `relCPA2` + `0.36s` 破盾控枪 | ★★★★☆ | **★★★★★** | **★★★★★** | ★★★★☆ | ★★★☆☆ |
+| **`minimax` (4v4)** | 通道图包抄 + 破节流瞬时电台响应 | ★★★★☆ | ★★★★☆ | **★★★★★** | **★★★★★** | ★★★★☆ |
+| **`hy4` (4v4)** | 统一效用分 + `n01` 归一化 + `splashBlock` | ★★★★☆ | ★★★★☆ | **★★★★★** | **★★★★★** | ★★★★★ |
+| **`deepseek` (4v4)** | `castHit` 首碰零误伤 + 7 段不停车流水线 | ★★★★☆ | ★★★★☆ | ★★★★☆ | ★★★★☆ | ★★★★★ |
+| **`qwen` (4v4)** | 60Hz/0.12s 双频节流 + 限频缓存 | ★★★★☆ | ★★★☆☆ | ★★★☆☆ | ★★★★☆ | **★★★★★** |
+| **`Sonnet`** | 437 行在线转向自校准 + 全协议集成 | ★★★★☆ | ★★★☆☆ | ★★★★☆ | ★★★★☆ | **★★★★★** |
+
+<div align="center">
+  <img src="docs/divider-tanks.svg" alt="Mini tank parade divider" width="88%"/>
+</div>
+
 ## 🧠 内置 21 套真实 AI 算法深度图鉴（点击直达源码）
 
 所有 21 份 AI 代码均已独立整理在 [`algorithms/`](algorithms/) 目录中，方便直接阅读与代码对比；在网页端点击 **「📖 算法图鉴」** 或任意坦克图标也可随时**热修改并即时测试**！

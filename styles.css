@@ -1708,10 +1708,11 @@ html, body {
 }
 
 .codex-parade {
+  flex-shrink: 0;
   background: linear-gradient(90deg, #f4f1a8 0%, #fbfab6 50%, #f4f1a8 100%);
   border-bottom: 1.5px dashed var(--border-strong);
   padding: 7px 16px;
-  overflow: hidden;
+  overflow-x: auto;
 }
 
 .parade-track {
@@ -1914,6 +1915,123 @@ html, body {
   padding: 1px 5px;
   border-radius: 4px;
   font-size: 11.5px;
+}
+
+/* ===== Deep-Dive Algorithmic Analysis Tab ===== */
+.deepdive-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.deepdive-card {
+  background: #ffffff;
+  border: 2px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.deepdive-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.deepdive-title {
+  font-size: 14.5px;
+  font-weight: 900;
+  color: var(--text-dark);
+}
+
+.deepdive-badge {
+  font-size: 10.5px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #252414;
+  color: #fbfab6;
+  white-space: nowrap;
+}
+
+.deepdive-why {
+  font-size: 12.2px;
+  line-height: 1.54;
+  color: #36341c;
+}
+
+.deepdive-why code {
+  background: #f5f2b8;
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #252414;
+}
+
+.deepdive-bullets {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 11.8px;
+  line-height: 1.52;
+  color: #464322;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.deepdive-bullets code {
+  background: #f4f1b4;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+.compare-matrix-wrap {
+  background: #ffffff;
+  border: 2px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 12px 14px;
+  overflow-x: auto;
+}
+
+.compare-matrix-title {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--text-dark);
+  margin-bottom: 8px;
+}
+
+.compare-matrix {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.compare-matrix th,
+.compare-matrix td {
+  padding: 7px 8px;
+  border-bottom: 1px solid #ece8af;
+  text-align: left;
+}
+
+.compare-matrix th {
+  background: #f8f5c4;
+  font-weight: 900;
+  color: #252414;
+  white-space: nowrap;
+}
+
+.compare-matrix td {
+  color: #36341c;
+}
+
+.compare-matrix tr:last-child td {
+  border-bottom: none;
 }
 
 /* ===== Toast ===== */
