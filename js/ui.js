@@ -1648,15 +1648,27 @@
         `;
       }
 
-      const buildCardsHtml = (suite, teamMap) => {
-        const list = suite.coreCompetitors || suite.competitors;
+      const buildCardsHtml = (suite, teamMap, opts = {}) => {
+        const activeCount =
+          (suite.setup && suite.setup.activeTankCount) ||
+          (suite.coreCompetitors ? suite.coreCompetitors.length : suite.competitors.length);
+        const list = suite.competitors.slice(0, activeCount);
         return list
           .map((item) => {
             const cfg = C.TANK_POOL[item.index] || C.TANK_POOL[0];
             const tm = teamMap[item.teamId];
-            const tagsHtml = (item.tags || [])
-              .map((t) => `<span class="profile-tag">${this.escapeHtml(t)}</span>`)
-              .join('');
+            const originTag = opts.showRadioOrigin
+              ? item.isReserve
+                ? item.name === 'Sonnet'
+                  ? '<span class="profile-tag profile-tag-allstar">⭐ 7v7全明星·原生电台</span>'
+                  : '<span class="profile-tag profile-tag-allstar">⭐ 7v7全明星·引擎协同</span>'
+                : '<span class="profile-tag profile-tag-radio">📡 原生加密电台</span>'
+              : '';
+            const tagsHtml =
+              originTag +
+              (item.tags || [])
+                .map((t) => `<span class="profile-tag">${this.escapeHtml(t)}</span>`)
+                .join('');
             return `
               <div class="codex-card">
                 <div class="codex-card-head">
@@ -1683,20 +1695,24 @@
           .join('');
       };
 
-      // 2. Radio Alliance Tab
+      // 2. Radio Alliance Tab (ALL 14 active 7v7 starters: 8 native radio + 6 cross-roster all-stars)
       const sRadio = TA.Suites.getById('radio_alliance');
       this.els.codexTabRadio.innerHTML = `
         <div class="codex-bench-banner">
           <div>
-            <div class="codex-bench-title">📡 通信协同联盟 7v7 全明星 · 无头实测基准（10 局 · 9,711 次电台协商 · 0 报错 · 0 作废）</div>
-            <div class="codex-bench-sub">默认首发 14 大全明星（红旗 7 坦含 <strong>Opus 5.5 H / Sonnet / MiNimax_M4 ExH</strong> vs 蓝盾 7 坦含 <strong>Carbon H / Neon ExHIGH / GPT 6Luna High</strong>）；实测击杀 37:36 极度焦灼，蓝盾凭借 <strong>24:4 隔空传盾与递枪</strong>以 8:2 胜出！</div>
+            <div class="codex-bench-title">📡 通信协同联盟 7v7 全明星（共 14 坦）· 无头实测基准（10 局 · 9,711 次电台协商 · 0 报错 · 0 作废）</div>
+            <div class="codex-bench-sub">首发 14 坦全员到齐（🟥 红旗 7 坦：deepseek / step 5 / qwen / kimi / Opus 5.5 H / Sonnet / MiNimax_M4 ExH ｜ 🟦 蓝盾 7 坦：glm 5 / hy4 / doubao / minimax / Carbon H / Neon ExHIGH / GPT 6Luna High）；实测击杀 37:36 极度焦灼，蓝盾凭借 <strong>24:4 隔空传盾与递枪</strong>以 8:2 胜出！</div>
           </div>
           <button type="button" class="codex-bench-cta" data-codex-launch="radio_alliance">▶ 切到 7v7 通信联盟观战</button>
         </div>
-        <div class="codex-grid">${buildCardsHtml(sRadio, {
-          team_1: { name: '红旗联盟', color: '#dc2626' },
-          team_2: { name: '蓝盾联盟', color: '#2563eb' }
-        })}</div>
+        <div class="codex-grid">${buildCardsHtml(
+          sRadio,
+          {
+            team_1: { name: '红旗联盟', color: '#dc2626' },
+            team_2: { name: '蓝盾联盟', color: '#2563eb' }
+          },
+          { showRadioOrigin: true }
+        )}</div>
       `;
 
       // 3. Pure Squad & Royale FFA Tab

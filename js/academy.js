@@ -12,13 +12,14 @@
   // 1. Complete Curriculum for ALL 21 Real LLM Algorithms (Verified Line Ranges)
   // =========================================================================
   const LESSONS = [
-    // ---------- TOP STARS & PURE-SQUAD / FFA (13) + RADIO ALLIANCE (8) ----------
+    // ---------- ALL 21 REAL LLM ALGORITHMS (14 IN 7v7 RADIO ALLIANCE + 13 IN PURE/FFA, 6 DUAL-ROSTER) ----------
     // Ordered so learners see the flagship comparisons first, grouped cleanly in UI.
     {
       key: 'pure_opus',
       suiteId: 'pure_squad',
       tankId: 'claude',
       poolIndex: 1,
+      radio7v7: { poolIndex: 8, team: '红旗', flag: '🟥', badge: '7v7首发·引擎协同' },
       name: 'Opus 5.5 H',
       group: 'pure',
       groupLabel: '⚔ 诸神/纯组队 · 7v7红旗王牌',
@@ -82,6 +83,7 @@
       suiteId: 'pure_squad',
       tankId: 'gpt',
       poolIndex: 0,
+      radio7v7: { poolIndex: 10, team: '蓝盾', flag: '🟦', badge: '7v7首发·引擎协同' },
       name: 'Carbon H',
       group: 'pure',
       groupLabel: '⚔ 诸神/纯组队 · 7v7蓝盾后勤核',
@@ -144,6 +146,7 @@
       suiteId: 'pure_squad',
       tankId: 'gemini',
       poolIndex: 4,
+      radio7v7: { poolIndex: 11, team: '蓝盾', flag: '🟦', badge: '7v7首发·引擎协同' },
       name: 'Neon ExHIGH',
       group: 'pure',
       groupLabel: '⚔ 诸神/纯组队 · 7v7蓝盾第一杀神',
@@ -205,6 +208,7 @@
       suiteId: 'pure_squad',
       tankId: 'yi',
       poolIndex: 12,
+      radio7v7: { poolIndex: 9, team: '红旗', flag: '🟥', badge: '7v7首发·原生电台' },
       name: 'Sonnet',
       group: 'pure',
       groupLabel: '⚔ 诸神/纯组队 · 7v7红旗神将',
@@ -266,6 +270,7 @@
       suiteId: 'radio_alliance',
       tankId: 'claude',
       poolIndex: 1,
+      radio7v7: { poolIndex: 1, team: '蓝盾', flag: '🟦', badge: '原生电台' },
       name: 'hy4',
       group: 'radio',
       groupLabel: '📡 通信联盟 · 蓝盾核心',
@@ -324,6 +329,7 @@
       suiteId: 'radio_alliance',
       tankId: 'grok',
       poolIndex: 6,
+      radio7v7: { poolIndex: 6, team: '蓝盾', flag: '🟦', badge: '原生电台' },
       name: 'minimax',
       group: 'radio',
       groupLabel: '📡 通信联盟 · 蓝盾主攻手',
@@ -384,6 +390,7 @@
       suiteId: 'radio_alliance',
       tankId: 'deepseek',
       poolIndex: 2,
+      radio7v7: { poolIndex: 2, team: '红旗', flag: '🟥', badge: '原生电台' },
       name: 'deepseek',
       group: 'radio',
       groupLabel: '📡 通信联盟 · 红旗主力',
@@ -442,6 +449,7 @@
       suiteId: 'pure_squad',
       tankId: 'mistral',
       poolIndex: 9,
+      radio7v7: { poolIndex: 12, team: '蓝盾', flag: '🟦', badge: '7v7首发·引擎协同' },
       name: 'GPT 6Luna High',
       group: 'pure',
       groupLabel: '⚔ 诸神/纯组队 · 7v7蓝盾狙击手',
@@ -489,6 +497,7 @@
       suiteId: 'pure_squad',
       tankId: 'deepseek',
       poolIndex: 2,
+      radio7v7: { poolIndex: 13, team: '红旗', flag: '🟥', badge: '7v7首发·引擎协同' },
       name: 'MiNimax_M4 ExH',
       group: 'pure',
       groupLabel: '⚔ 诸神/纯组队 · 7v7红旗猛将',
@@ -769,6 +778,7 @@
       suiteId: 'radio_alliance',
       tankId: 'gpt',
       poolIndex: 0,
+      radio7v7: { poolIndex: 0, team: '蓝盾', flag: '🟦', badge: '原生电台' },
       name: 'glm 5 (电台版)',
       group: 'radio',
       groupLabel: '📡 通信联盟 · 蓝盾三层协防手',
@@ -815,6 +825,7 @@
       suiteId: 'radio_alliance',
       tankId: 'gemini',
       poolIndex: 4,
+      radio7v7: { poolIndex: 4, team: '红旗', flag: '🟥', badge: '原生电台' },
       name: 'step 5 (电台版)',
       group: 'radio',
       groupLabel: '📡 通信联盟 · 红旗预判大师',
@@ -861,6 +872,7 @@
       suiteId: 'radio_alliance',
       tankId: 'qwen',
       poolIndex: 5,
+      radio7v7: { poolIndex: 5, team: '红旗', flag: '🟥', badge: '原生电台' },
       name: 'qwen (电台版)',
       group: 'radio',
       groupLabel: '📡 通信联盟 · 双频架构指挥官',
@@ -907,6 +919,7 @@
       suiteId: 'radio_alliance',
       tankId: 'kimi',
       poolIndex: 7,
+      radio7v7: { poolIndex: 7, team: '红旗', flag: '🟥', badge: '原生电台' },
       name: 'kimi (电台版)',
       group: 'radio',
       groupLabel: '📡 通信联盟 · 全库最长 1693 行架构师',
@@ -965,6 +978,7 @@
       suiteId: 'radio_alliance',
       tankId: 'doubao',
       poolIndex: 3,
+      radio7v7: { poolIndex: 3, team: '蓝盾', flag: '🟦', badge: '原生电台' },
       name: 'doubao (电台版)',
       group: 'radio',
       groupLabel: '📡 通信联盟 · O(N+B) 轻量残局手',
@@ -2078,6 +2092,7 @@
   const Academy = {
     lessons: LESSONS,
     activeKey: LESSONS[0].key,
+    activeSection: 'radio',
     activeHighlightIdx: 0,
     player: null,
     archPlayer: null,
@@ -2108,9 +2123,14 @@
       if (this.archPlayer) this.archPlayer.stop();
     },
 
-    selectLesson(key, highlightIdx = 0) {
+    selectLesson(key, highlightIdx = 0, section = null) {
       const lesson = LESSONS.find((l) => l.key === key) || LESSONS[0];
       this.activeKey = lesson.key;
+      if (section === 'radio' || section === 'pure') {
+        this.activeSection = section;
+      } else {
+        this.activeSection = lesson.radio7v7 ? 'radio' : 'pure';
+      }
       this.activeHighlightIdx = Math.max(0, Math.min(lesson.highlights.length - 1, highlightIdx));
       this.updateClassroomDetail();
     },
@@ -2119,18 +2139,23 @@
       const container = document.getElementById('codexTabDeepdive');
       if (!container) return;
 
-      const radioLessons = LESSONS.filter((l) => l.group === 'radio');
+      const radioLessons = LESSONS.filter((l) => !!l.radio7v7);
       const pureLessons = LESSONS.filter((l) => l.group === 'pure');
 
-      const buildNavItem = (l) => {
+      const buildNavItem = (l, section) => {
         const tierCls = l.tier === 'S+' ? 'tier-sp' : l.tier === 'S' ? 'tier-s' : l.tier === 'A+' ? 'tier-ap' : 'tier-a';
+        const isActive = l.key === this.activeKey && section === this.activeSection;
+        const metaText =
+          section === 'radio' && l.radio7v7
+            ? `${l.radio7v7.flag}${l.radio7v7.team} · ${l.highlights[0].badge}`
+            : `${l.highlights[0].badge}${l.radio7v7 ? ' · 兼7v7' : ''}`;
         return `
-          <button type="button" class="acad-nav-item ${l.key === this.activeKey ? 'active' : ''}" data-acad-key="${l.key}">
+          <button type="button" class="acad-nav-item ${isActive ? 'active' : ''}" data-acad-key="${l.key}" data-acad-section="${section}">
             <div class="acad-nav-top">
               <span class="acad-nav-name">${escapeHtml(l.name)}</span>
               <span class="acad-tier ${tierCls}">${l.tier}</span>
             </div>
-            <div class="acad-nav-meta">${escapeHtml(l.highlights[0].badge)}</div>
+            <div class="acad-nav-meta">${escapeHtml(metaText)}</div>
           </button>
         `;
       };
@@ -2139,13 +2164,13 @@
         <div class="acad-layout">
           <aside class="acad-sidebar">
             <div class="acad-side-head">
-              <strong>🎓 全部 21 辆坦克精讲</strong>
-              <span>点谁看谁的动画与逐行批注</span>
+              <strong>🎓 全部 21 份源码精讲</strong>
+              <span>7v7 通信(${radioLessons.length}坦) + 诸神(${pureLessons.length}坦) · 6 坦双栖</span>
             </div>
-            <div class="acad-side-group-title">⚔ 诸神纯组队 & 混战 (13 坦)</div>
-            <div class="acad-side-list">${pureLessons.map(buildNavItem).join('')}</div>
-            <div class="acad-side-group-title">📡 通信协同联盟 (8 坦)</div>
-            <div class="acad-side-list">${radioLessons.map(buildNavItem).join('')}</div>
+            <div class="acad-side-group-title">📡 通信协同联盟 7v7 (${radioLessons.length} 坦)</div>
+            <div class="acad-side-list">${radioLessons.map((l) => buildNavItem(l, 'radio')).join('')}</div>
+            <div class="acad-side-group-title">⚔ 诸神纯组队 & 混战 (${pureLessons.length} 坦)</div>
+            <div class="acad-side-list">${pureLessons.map((l) => buildNavItem(l, 'pure')).join('')}</div>
           </aside>
 
           <section class="acad-main">
@@ -2179,7 +2204,7 @@
       this.player = new MiniDemoPlayer(canvas, caption);
 
       container.querySelectorAll('[data-acad-key]').forEach((btn) => {
-        btn.addEventListener('click', () => this.selectLesson(btn.dataset.acadKey, 0));
+        btn.addEventListener('click', () => this.selectLesson(btn.dataset.acadKey, 0, btn.dataset.acadSection));
       });
 
       const btnPP = document.getElementById('btnAcadPlayPause');
@@ -2209,38 +2234,49 @@
       const fullCode = getLiveCodeForLesson(lesson);
       const codeLines = fullCode ? fullCode.split(/\r?\n/) : [];
       const totalLines = codeLines.length;
+      const inRadioView = this.activeSection === 'radio' && !!lesson.radio7v7;
 
-      // Update sidebar active state
+      // Update sidebar active state (highlight only the clicked section entry)
       document.querySelectorAll('[data-acad-key]').forEach((b) => {
-        b.classList.toggle('active', b.dataset.acadKey === lesson.key);
+        b.classList.toggle(
+          'active',
+          b.dataset.acadKey === lesson.key && b.dataset.acadSection === this.activeSection
+        );
       });
 
       // 1. Hero header
       const heroEl = document.getElementById('acadHero');
       if (heroEl) {
         const ghUrl = `${GH_REPO}${lesson.file}#L${hl.startLine}-L${hl.endLine}`;
+        const radioPillHtml = lesson.radio7v7
+          ? `<span class="acad-radio-pill">${lesson.radio7v7.flag} 7v7${lesson.radio7v7.team} · ${escapeHtml(lesson.radio7v7.badge)}</span>`
+          : '';
+        const editBtnText = inRadioView ? '🛠 载入 7v7 战场热改' : '🛠 载入战场热改此 AI';
         heroEl.innerHTML = `
           <div>
             <div class="acad-hero-title-row">
               <span class="acad-hero-name">${escapeHtml(lesson.name)}</span>
               <span class="acad-group-pill">${escapeHtml(lesson.groupLabel)}</span>
+              ${radioPillHtml}
               <span class="acad-lines-pill">${totalLines} 行真实 JS</span>
             </div>
             <div class="acad-hero-verdict">${escapeHtml(lesson.verdict)}</div>
           </div>
           <div class="acad-hero-actions">
             <a class="acad-action-link" href="${ghUrl}" target="_blank" rel="noopener noreferrer">🔗 GitHub 直达 L${hl.startLine}-L${hl.endLine}</a>
-            <button type="button" class="acad-action-btn" id="btnAcadEditLive">🛠 载入战场热改此 AI</button>
+            <button type="button" class="acad-action-btn" id="btnAcadEditLive">${editBtnText}</button>
           </div>
         `;
         const editBtn = document.getElementById('btnAcadEditLive');
         if (editBtn && this.uiRef) {
           editBtn.addEventListener('click', () => {
+            const targetSuiteId = inRadioView ? 'radio_alliance' : lesson.suiteId;
+            const targetPoolIndex = inRadioView ? lesson.radio7v7.poolIndex : lesson.poolIndex;
             this.uiRef.closeCodexModal();
-            if (this.uiRef.engine.activeSuiteId !== lesson.suiteId) {
-              this.uiRef.switchSuite(lesson.suiteId);
+            if (this.uiRef.engine.activeSuiteId !== targetSuiteId) {
+              this.uiRef.switchSuite(targetSuiteId);
             }
-            this.uiRef.openModal(lesson.poolIndex);
+            this.uiRef.openModal(targetPoolIndex);
           });
         }
       }

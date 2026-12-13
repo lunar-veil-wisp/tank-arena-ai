@@ -219,19 +219,25 @@ node benchmark/run-bench.js royale_ffa 12       # 12 局 13 坦大混战
 
 所有 21 份 AI 代码均已独立整理在 [`algorithms/`](algorithms/) 目录中，方便直接阅读与代码对比；在网页端点击 **「📖 算法图鉴」** 或任意坦克图标也可随时**热修改并即时测试**！
 
-### 套组一：📡 通信协同联盟核心电台组（[`algorithms/radio-alliance/`](algorithms/radio-alliance/)）
-> 默认 `📡 通信联盟 7v7` 由以下 8 套原生加密电台 AI 与套组二中的 6 大全明星（红旗增援 `Opus 5.5 H`、`Sonnet`、`MiNimax_M4 ExH`；蓝盾增援 `Carbon H`、`Neon ExHIGH`、`GPT 6Luna High`）组成 14 坦首发！原生电台组全员实装全局效用打分（`0~100`）、`PROPOSE / ACCEPT / COUNTER` 双向电台协商与队友捡盾矢量预判：
+### 套组一：📡 通信协同联盟 7v7 首发 14 坦（[`algorithms/radio-alliance/`](algorithms/radio-alliance/) + 6 大跨组全明星）
+> 默认 `📡 通信联盟 7v7` 首发共 **14 辆坦克**（8 套原生加密电台 AI + 6 大跨组全明星，红旗 7 坦 vs 蓝盾 7 坦）：原生电台组与 `Sonnet` 内置 `PROPOSE / ACCEPT / COUNTER` 双向电台协商，其余 5 辆全明星由引擎协同层自动接管隔空传盾与侧翼驰援：
 
-| 坦克名 | 所属联盟 | 代码量 | 角色定位 | 核心架构亮点与权衡分析 | 源码直达 |
-| :--- | :---: | :---: | :--- | :--- | :---: |
-| **`glm 5`** | 🟦 蓝盾 | 942 行 | 三层架构电台协防手 | 清晰的「反射层 → 6维效用决策层 → 电台协商层」解耦结构；友军安全门严格、主动传盾积极，偏稳健支援 | [`glm-5.js`](algorithms/radio-alliance/glm-5.js) |
-| **`hy4`** | 🟦 蓝盾 | 829 行 | 全局效用核心主攻手 | 将所有可行动作映射到统一联盟胜率效用分（0~100），补刀破盾敌坦极其果断，多轮测试击杀表现突出 | [`hy4.js`](algorithms/radio-alliance/hy4.js) |
-| **`doubao`** | 🟦 蓝盾 | 479 行 | `O(N+B)` 轻量残局专家 | 全组最精炼高效的实现，单帧极低开销完成「占优/劣势/独苗」三态切换与 `endgameCorner` 残局卡角 | [`doubao.js`](algorithms/radio-alliance/doubao.js) |
-| **`minimax`** | 🟦 蓝盾 | 1,269 行 | 空间索引实时算力战士 | 内置 `performance.now()` 实时算力预算守卫 + 空间墙体索引 + `shieldReceiver` 精准接盾估值，20局斩获17杀 | [`minimax.js`](algorithms/radio-alliance/minimax.js) |
-| **`deepseek`** | 🟥 红旗 | 753 行 | 7 段流水线机动射手 | 严格 7 阶段流水线，强制 `\|move\| ≥ 0.3` 彻底杜绝停滞转圈；`castHit` 逐段首碰校验几乎零误伤 | [`deepseek.js`](algorithms/radio-alliance/deepseek.js) |
-| **`step 5`** | 🟥 红旗 | 1,490 行 | 护盾承诺预判大师 | 独创 `shieldPromise` 预测队友去捡盾传己从而主动前压；配备 `firingPos` 交叉射位解算与多步推演 | [`step-5.js`](algorithms/radio-alliance/step-5.js) |
-| **`qwen`** | 🟥 红旗 | 702 行 | 双频节流战略指挥官 | 60Hz 轻量反射层 + `0.12s` 低频节流战略协商层，`findPath`/`raycast` 限频缓存，工程算力控制极佳 | [`qwen.js`](algorithms/radio-alliance/qwen.js) |
-| **`kimi`** | 🟥 红旗 | 1,691 行 | 全图几何路网总架构师 | 通信组规模最大、几何建模最完整的全栈架构：迷宫边界裁剪、武器价值建模、多步躲弹与电台闭环一应俱全 | [`kimi.js`](algorithms/radio-alliance/kimi.js) |
+| 坦克名 | 所属联盟 | 协同类型 | 代码量 | 角色定位 | 核心架构亮点与权衡分析 | 源码直达 |
+| :--- | :---: | :---: | :---: | :--- | :--- | :---: |
+| **`glm 5`** | 🟦 蓝盾 | 📡 原生电台 | 942 行 | 三层架构电台协防手 | 清晰的「反射层 → 6维效用决策层 → 电台协商层」解耦结构；友军安全门严格、主动传盾积极，偏稳健支援 | [`glm-5.js`](algorithms/radio-alliance/glm-5.js) |
+| **`hy4`** | 🟦 蓝盾 | 📡 原生电台 | 829 行 | 全局效用核心主攻手 | 将所有可行动作映射到统一联盟胜率效用分（0~100），补刀破盾敌坦极其果断，多轮测试击杀表现突出 | [`hy4.js`](algorithms/radio-alliance/hy4.js) |
+| **`doubao`** | 🟦 蓝盾 | 📡 原生电台 | 479 行 | `O(N+B)` 轻量残局专家 | 全组最精炼高效的实现，单帧极低开销完成「占优/劣势/独苗」三态切换与 `endgameCorner` 残局卡角 | [`doubao.js`](algorithms/radio-alliance/doubao.js) |
+| **`minimax`** | 🟦 蓝盾 | 📡 原生电台 | 1,269 行 | 空间索引实时算力战士 | 内置 `performance.now()` 实时算力预算守卫 + 空间墙体索引 + `shieldReceiver` 精准接盾估值，20局斩获17杀 | [`minimax.js`](algorithms/radio-alliance/minimax.js) |
+| **`deepseek`** | 🟥 红旗 | 📡 原生电台 | 753 行 | 7 段流水线机动射手 | 严格 7 阶段流水线，强制 `\|move\| ≥ 0.3` 彻底杜绝停滞转圈；`castHit` 逐段首碰校验几乎零误伤 | [`deepseek.js`](algorithms/radio-alliance/deepseek.js) |
+| **`step 5`** | 🟥 红旗 | 📡 原生电台 | 1,490 行 | 护盾承诺预判大师 | 独创 `shieldPromise` 预测队友去捡盾传己从而主动前压；配备 `firingPos` 交叉射位解算与多步推演 | [`step-5.js`](algorithms/radio-alliance/step-5.js) |
+| **`qwen`** | 🟥 红旗 | 📡 原生电台 | 702 行 | 双频节流战略指挥官 | 60Hz 轻量反射层 + `0.12s` 低频节流战略协商层，`findPath`/`raycast` 限频缓存，工程算力控制极佳 | [`qwen.js`](algorithms/radio-alliance/qwen.js) |
+| **`kimi`** | 🟥 红旗 | 📡 原生电台 | 1,691 行 | 全图几何路网总架构师 | 通信组规模最大、几何建模最完整的全栈架构：迷宫边界裁剪、武器价值建模、多步躲弹与电台闭环一应俱全 | [`kimi.js`](algorithms/radio-alliance/kimi.js) |
+| **`Opus 5.5 H`** | 🟥 红旗 | ⭐ 7v7全明星 | 940 行 | 胶囊体物理射线专家 | 7v7 红旗 9 杀王：胶囊体圆帽射线 `makeKernel` + 零 GC 预分配缓冲，由引擎协同层接管传盾支援 | [`opus-5-5-h.js`](algorithms/pure-squad-ffa/opus-5-5-h.js) |
+| **`Sonnet`** | 🟥 红旗 | ⭐ 7v7全明星·电台 | 437 行 | 动力学在线自校准专家 | 仅 437 行在 7v7 狂砍 8 杀：自带在线转向自校准与完整 `PROPOSE/ACCEPT/COUNTER` 原生电台协议 | [`sonnet.js`](algorithms/pure-squad-ffa/sonnet.js) |
+| **`Carbon H`** | 🟦 蓝盾 | ⭐ 7v7全明星 | 1,555 行 | 空间拓扑弹道大师 | 7v7 蓝盾后勤核（6 KO / 7 传）：局部墙体索引 + `hasTankCorridor` 实体走廊，超高存活垄断全图护盾 | [`carbon-h.js`](algorithms/pure-squad-ffa/carbon-h.js) |
+| **`Neon ExHIGH`** | 🟦 蓝盾 | ⭐ 7v7全明星 | 1,641 行 | 相对速度 CPA 极限杀神 | 7v7 全场 MVP（13 KO / 10 传）：解析 `relCPA2` 擦弹微操 + 精准 0.36s 破盾无敌帧补枪 | [`neon-exhigh.js`](algorithms/pure-squad-ffa/neon-exhigh.js) |
+| **`GPT 6Luna High`** | 🟦 蓝盾 | ⭐ 7v7全明星 | 682 行 | 精确拦截角几何射手 | 7v7 蓝盾狙击手（6 KO / 1 传）：一元二次方程闭式拦截角 `interceptAngle` + `safeShotPath` 防自伤 | [`gpt-6luna-high.js`](algorithms/pure-squad-ffa/gpt-6luna-high.js) |
+| **`MiNimax_M4 ExH`** | 🟥 红旗 | ⭐ 7v7全明星 | 646 行 | 0.84s 轨迹点云采样手 | 7v7 红旗并列第二（8 KO / 2 传）：0.84s 前瞻轨迹点云 + 双帧转角安全开火门 | [`minimax-m4-exh.js`](algorithms/pure-squad-ffa/minimax-m4-exh.js) |
 
 ### 套组二：⚔ 纯组队 5v8（御三家 vs 国模之光）& 🏆 13P 诸神大混战（[`algorithms/pure-squad-ffa/`](algorithms/pure-squad-ffa/)）
 > 聚焦极致个体微操、空间数据结构加速与高烈度混战生存，放入联盟模式由引擎统一协同层自动接管隔空传盾与递枪。
