@@ -481,6 +481,13 @@
             assistTurnDir: 1,
             cooldownTimer: 0
           },
+          squadClock: {
+            lastActiveTime: 0,
+            reinforceTimer: 0,
+            reinforceTargetId: null,
+            reinforceGoal: null,
+            reinforceCooldown: 0
+          },
           lastCmd: { move: 0, turn: 0, fire: false, transferTo: undefined, useShield: false },
           recoil: 0
         };
@@ -654,7 +661,7 @@
         if (this.mode === 'alliance' && tank.teamId && rawCmd.radio) {
           this.publishTankRadio(tank, rawCmd.radio);
         }
-        const teamCmd = this.applyAllianceCoordinator(tank, rawCmd, walls);
+        const teamCmd = this.applyAllianceCoordinator(tank, rawCmd, walls, dt);
         tank.lastCmd = this.applyLocomotionGuard(tank, teamCmd, walls, dt);
       }
 
@@ -1050,10 +1057,13 @@
       return cmd;
     }
 
-    // Unified Alliance Coordinator Layer:
-    // Wraps any standard FFA AI so teammates automatically pass shields to endangered allies
-    // and pass offensive weapons to best-positioned frontline teammates!
-    applyAllianceCoordinator(tank, cmd, walls) {
+    // Unified Alliance Coordinator Layer (v2):
+    // 1. Automatic shield rescues & proactive frontline weapon transfers
+    // 2. Active Squad Reinforcement: pulls idle/edge-wandering teammates straight into
+    //    active ally fights (flanking attackers or grabbing nearby rescue shields)
+    // 3. Safe Opportunistic Crossfire Assist: ensures hyper-cautious tanks take clean,
+    //    friendly-fire-safe direct shots instead of staring blankly while allies fall!
+    applyAllianceCoordinator(tank, cmd, walls, dt = C.FIXED_DT) {
       if (this.mode !== 'alliance') return cmd;
 
       const out = {
@@ -1061,18 +1071,22 @@
         turn: cmd.turn,
         fire: cmd.fire,
         transferTo: cmd.transferTo,
-        useShield: !!cmd.useShield
+        useShield: !!cmd.useShield,
+        radio: cmd.radio
       };
 
-      const allies = this.tanks.filter(
-        (t) => t.alive && t.id !== tank.id && this.areAllies(tank, t)
-      );
+      const allies = [];
+      const enemies = [];
+      for (let i = 0; i < this.tanks.length; i++) {
+        const t = this.tanks[i];
+        if (!t.alive || t.id === tank.id) continue;
+        if (this.areAllies(tank, t)) allies.push(t);
+        else enemies.push(t);
+      }
 
-      // If custom AI explicitly specified transferTo (including null to decline), respect it;
-      // otherwise run the automatic teamwork coordinator when holding an item!
+      // 1. Automatic Item Passing (Shield Medevac + Frontline Weapon Supply)
       if (tank.powerup && out.transferTo === undefined) {
         if (tank.powerup === 'shield') {
-          // Find unshielded allies and prioritize any ally surrounded by bullets!
           const unshieldedAllies = allies.filter((a) => !this.hasActiveShield(a));
           let mostEndangeredAlly = null;
           let maxAllyThreat = -1;
@@ -1084,35 +1098,29 @@
           }
 
           if (this.hasActiveShield(tank)) {
-            // I ALREADY have a shield! Instantly beam this shield to ANY unshielded ally
-            // (prioritizing highest threat; if all allies currently have shields, hold it as medic reserve!)
             if (mostEndangeredAlly) {
               out.transferTo = mostEndangeredAlly.id;
               out.fire = false;
             } else {
-              // Keep spare shield in pocket ready for the exact moment an ally loses shield!
               out.fire = false;
             }
           } else {
-            // I do NOT have a shield right now:
-            // If an ally is under urgent bullet threat (and significantly more endangered than me), save them first!
             if (mostEndangeredAlly && maxAllyThreat >= 22 && maxAllyThreat > tank.threatLevel + 15) {
               out.transferTo = mostEndangeredAlly.id;
               out.fire = false;
             } else {
-              // Otherwise put the shield on myself immediately!
               out.useShield = true;
               out.fire = false;
             }
           }
         } else if (tank.transferLockTimer <= 0 && allies.length > 0) {
-          // Offensive weapon ('laser', 'gatling', 'shotgun', 'missile', 'frag'):
-          // Check if an unarmed ally is in a much stronger offensive position than me!
+          // Pass offensive weapons faster when I'm in the rear (no LOS) and an unarmed ally has active frontline LOS!
+          const threshold = tank.offenseScore < 105 ? tank.offenseScore + 32 : tank.offenseScore + 55;
           let bestShooter = null;
-          let bestOffense = tank.offenseScore + 58; // threshold so we only pass when clearly beneficial
+          let bestOffense = threshold;
           for (const a of allies) {
-            if (a.powerup) continue; // ally already holds a weapon
-            if (a.offenseScore > bestOffense) {
+            if (a.powerup) continue;
+            if (a.offenseScore > bestOffense && a.offenseScore >= 110) {
               bestOffense = a.offenseScore;
               bestShooter = a;
             }
@@ -1120,6 +1128,230 @@
           if (bestShooter) {
             out.transferTo = bestShooter.id;
             out.fire = false;
+          }
+        }
+      }
+
+      // 2. Active Squad Reinforcement & Anti-Bystander Engagement
+      const sc = tank.squadClock;
+      if (sc && allies.length > 0 && enemies.length > 0) {
+        if (sc.reinforceCooldown > 0) sc.reinforceCooldown = Math.max(0, sc.reinforceCooldown - dt);
+
+        // Check immediate lethal bullet threat (always yield to AI's own dodge brain!)
+        let underBulletFire = false;
+        for (let i = 0; i < this.bullets.length; i++) {
+          const b = this.bullets[i];
+          if (b.ownerId === tank.id && b.age < C.SELF_HIT_GRACE && b.bounces === 0) continue;
+          const rx = tank.x - b.x;
+          const ry = tank.y - b.y;
+          const dSq = rx * rx + ry * ry;
+          if (dSq < 110 * 110 && rx * b.vx + ry * b.vy > 0) {
+            if (dSq < 50 * 50 || P.hasLineOfSight(b.x, b.y, tank.x, tank.y, walls)) {
+              underBulletFire = true;
+              break;
+            }
+          }
+        }
+
+        let minEnemyDist = Infinity;
+        let hasEnemyLOS = false;
+        for (let i = 0; i < enemies.length; i++) {
+          const e = enemies[i];
+          const d = Math.hypot(e.x - tank.x, e.y - tank.y);
+          if (d < minEnemyDist) minEnemyDist = d;
+          if (d < 340 && P.hasLineOfSight(tank.x, tank.y, e.x, e.y, walls)) {
+            hasEnemyLOS = true;
+          }
+        }
+
+        const recentlyFired = tank.navGuard && this.roundTime - tank.navGuard.lastFireTime < 1.2;
+        const grabbingClosePowerup = this.powerups.some(
+          (p) => Math.hypot(p.x - tank.x, p.y - tank.y) < 115 && P.hasLineOfSight(tank.x, tank.y, p.x, p.y, walls)
+        );
+
+        // Being separated from an enemy by a solid wall does NOT count as fighting!
+        // Only yield as "actively fighting" if dodging a LOS bullet, holding real enemy LOS, or actively firing.
+        if (underBulletFire || hasEnemyLOS || out.fire || recentlyFired) {
+          sc.lastActiveTime = this.roundTime;
+          if (sc.reinforceTimer > 0) {
+            sc.reinforceTimer = 0;
+            sc.reinforceCooldown = 0.35;
+          }
+        } else if (!grabbingClosePowerup) {
+          const idleOutOfFight = this.roundTime - sc.lastActiveTime;
+
+          // Trigger reinforcement if not already reinforcing
+          if (sc.reinforceTimer <= 0 && sc.reinforceCooldown <= 0) {
+            // Priority A: Any teammate under pressure / unshielded near enemies / outnumbered!
+            let urgentAlly = null;
+            let urgentAttacker = null;
+            let bestUrgency = 0;
+
+            for (let i = 0; i < allies.length; i++) {
+              const al = allies[i];
+              let nearEnemies = 0;
+              let closestAtt = null;
+              let closestAttD = Infinity;
+              for (let j = 0; j < enemies.length; j++) {
+                const en = enemies[j];
+                const d = Math.hypot(en.x - al.x, en.y - al.y);
+                if (d < 280) nearEnemies++;
+                if (d < closestAttD) {
+                  closestAttD = d;
+                  closestAtt = en;
+                }
+              }
+              const urgency =
+                (!this.hasActiveShield(al) && closestAttD < 300 ? 60 : 0) +
+                (al.threatLevel || 0) * 1.15 +
+                (nearEnemies >= 2 ? 42 : nearEnemies === 1 ? 22 : 0);
+              if (urgency > bestUrgency && closestAtt) {
+                bestUrgency = urgency;
+                urgentAlly = al;
+                urgentAttacker = closestAtt;
+              }
+            }
+
+            if (urgentAlly && bestUrgency >= 22 && idleOutOfFight > 1.1) {
+              // If ally has NO shield, I have a shield, and a shield crate is nearby (< 205px), grab & beam it!
+              const nearShield =
+                !this.hasActiveShield(urgentAlly) && this.hasActiveShield(tank)
+                  ? this.powerups.find(
+                      (p) => p.type === 'shield' && Math.hypot(p.x - tank.x, p.y - tank.y) < 205
+                    )
+                  : null;
+              if (nearShield) {
+                sc.reinforceTargetId = null;
+                sc.reinforceGoal = { x: nearShield.x, y: nearShield.y };
+                sc.reinforceTimer = 1.9;
+                if (!out.radio) {
+                  this.publishTankRadio(tank, {
+                    to: urgentAlly.id,
+                    intent: 'GOING_SHIELD_PASS',
+                    decision: 'PROPOSE',
+                    targetId: urgentAlly.id,
+                    pos: sc.reinforceGoal,
+                    utility: 93
+                  });
+                }
+              } else {
+                sc.reinforceTargetId = urgentAttacker.id;
+                sc.reinforceGoal = { x: urgentAttacker.x, y: urgentAttacker.y };
+                sc.reinforceTimer = 2.4;
+                if (!out.radio) {
+                  this.publishTankRadio(tank, {
+                    to: urgentAlly.id,
+                    intent: 'RESCUE_ALLY',
+                    decision: 'ACCEPT',
+                    targetId: urgentAttacker.id,
+                    pos: sc.reinforceGoal,
+                    utility: 90
+                  });
+                }
+              }
+            } else if (idleOutOfFight > 1.95) {
+              // Priority B: Tank out of LOS/combat for > 1.95s -> actively push to flank the enemy closest to our squad!
+              let focusEnemy = enemies[0];
+              let bestFocusDist = Infinity;
+              for (let j = 0; j < enemies.length; j++) {
+                const en = enemies[j];
+                let dToSquad = Math.hypot(en.x - tank.x, en.y - tank.y);
+                for (let i = 0; i < allies.length; i++) {
+                  const da = Math.hypot(en.x - allies[i].x, en.y - allies[i].y);
+                  if (da * 0.72 < dToSquad) dToSquad = da * 0.72;
+                }
+                if (dToSquad < bestFocusDist) {
+                  bestFocusDist = dToSquad;
+                  focusEnemy = en;
+                }
+              }
+              sc.reinforceTargetId = focusEnemy.id;
+              sc.reinforceGoal = { x: focusEnemy.x, y: focusEnemy.y };
+              sc.reinforceTimer = 2.1;
+              if (!out.radio) {
+                this.publishTankRadio(tank, {
+                  to: 'all',
+                  intent: 'PINCER_ATTACK',
+                  decision: 'PROPOSE',
+                  targetId: focusEnemy.id,
+                  pos: sc.reinforceGoal,
+                  utility: 84
+                });
+              }
+            }
+          }
+
+          // Execute smooth doorway-safe reinforcement march
+          if (sc.reinforceTimer > 0) {
+            sc.reinforceTimer -= dt;
+            if (sc.reinforceTargetId) {
+              const liveTarget = enemies.find((e) => e.id === sc.reinforceTargetId);
+              if (liveTarget) {
+                sc.reinforceGoal = { x: liveTarget.x, y: liveTarget.y };
+              } else {
+                sc.reinforceTimer = 0;
+              }
+            }
+
+            if (sc.reinforceTimer > 0 && sc.reinforceGoal) {
+              const clearR = this.tankRadius + C.WALL_HALF + 3;
+              const path = this.maze.findPath(
+                tank.x,
+                tank.y,
+                sc.reinforceGoal.x,
+                sc.reinforceGoal.y,
+                clearR
+              );
+              let wp = path[0] || sc.reinforceGoal;
+              for (let i = 0; i < path.length; i++) {
+                if (Math.hypot(path[i].x - tank.x, path[i].y - tank.y) > 15) {
+                  wp = path[i];
+                  break;
+                }
+              }
+              const wantAng = Math.atan2(wp.y - tank.y, wp.x - tank.x);
+              const diff = P.normalizeAngle(wantAng - tank.angle);
+              out.turn = Math.max(-1, Math.min(1, diff * 4.8));
+              out.move = Math.abs(diff) < 0.75 ? 1.0 : Math.abs(diff) < 1.35 ? 0.5 : 0;
+            } else {
+              sc.reinforceCooldown = 0.35;
+            }
+          }
+        }
+      }
+
+      // 3. Safe Opportunistic Crossfire Assist (fires clean, zero-FF, zero-suicide direct shots!)
+      if (!out.fire && !out.transferTo && tank.cooldown <= 0 && !tank.powerup && enemies.length > 0) {
+        const activeAmmo = this.bullets.filter(
+          (b) => b.ownerId === tank.id && b.countsAsAmmo
+        ).length;
+        if (activeAmmo < C.MAX_AMMO - 1) {
+          const segs = P.raycast(tank.x, tank.y, tank.angle, walls, 0, 390);
+          if (segs.length > 0) {
+            const s0 = segs[0];
+            const segLen = Math.hypot(s0.x2 - s0.x1, s0.y2 - s0.y1);
+            if (segLen >= 44) {
+              let allyInLine = false;
+              for (let i = 0; i < allies.length; i++) {
+                if (P.pointToSegmentDist(allies[i].x, allies[i].y, s0.x1, s0.y1, s0.x2, s0.y2) < 28) {
+                  allyInLine = true;
+                  break;
+                }
+              }
+              if (!allyInLine) {
+                const sinceFire = tank.navGuard ? this.roundTime - tank.navGuard.lastFireTime : 9;
+                for (let j = 0; j < enemies.length; j++) {
+                  const en = enemies[j];
+                  if (P.pointToSegmentDist(en.x, en.y, s0.x1, s0.y1, s0.x2, s0.y2) <= this.tankRadius + 3.0) {
+                    const threateningAlly = allies.some((a) => Math.hypot(a.x - en.x, a.y - en.y) < 280);
+                    if (threateningAlly || sinceFire > 0.9) {
+                      out.fire = true;
+                      break;
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
