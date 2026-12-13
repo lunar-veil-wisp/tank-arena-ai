@@ -17,6 +17,12 @@
   🏆 <a href="https://lunar-veil-wisp.github.io/tank-arena-ai/?suite=royale_ffa">13 坦诸神吃鸡大混战</a>
 </h3>
 
+<h4>
+  🎓 <a href="docs/learn/ALGORITHM-ACADEMY.md">《21 坦逐行源码精讲 & 千行代码强弱解剖宝典》</a>
+  &nbsp;·&nbsp;
+  🛠️ <a href="docs/learn/BUILD-FROM-SCRATCH.md">《手把手从零复刻教程：架构、加密电台原理与 7 大踩坑实录》</a>
+</h4>
+
 <p>
   <strong>一个零依赖、可热插拔代码、支持多智能体加密协商与自动化败因进化的 2D 实时竞技场基准平台。</strong><br/>
   打开网页第一秒，14 辆搭载真实大模型算法的坦克已在 16×8 高密战术迷宫中展开 <strong>7v7 全明星加密电台协商团战</strong> —— 你可以实时观察它们互相提议夹击、反建议救人、隔空秒传护盾，甚至<strong>点开任意坦克现场修改它的 JS 源码热更新参战！</strong>
@@ -35,8 +41,8 @@
   <img src="docs/screenshot-radio-alliance.png" alt="7v7 通信协同联盟实战截图" width="92%"/>
 </div>
 
-### 2. 一键切换：`⚔ 纯组队 5v8（御三家 vs 国模之光）` & `📖 内置 AI 算法图鉴`
-> 顶部导航栏支持 1 秒切换至 **「御三家 5 强 vs 国模之光 8 雄」** 不对称巅峰对决、**「13 坦 16×8 宏大迷宫混战」**，或打开 **「📖 算法图鉴」** 直接阅读与热魔改全部 21 份真实 AI 源码：
+### 2. 一键切换：`⚔ 纯组队 5v8（御三家 vs 国模之光）` & `🎓 交互式 21 坦算法课堂`
+> 顶部导航栏支持 1 秒切换至 **「御三家 5 强 vs 国模之光 8 雄」** 不对称巅峰对决、**「13 坦 16×8 宏大迷宫混战」**，或点击 **「🎓 算法课堂」** —— **点任意坦克立刻播放双坦 60fps 效果对比动画，点「第 X~Y 行」高亮展开真实源码与逐行大白话教学批注！**
 
 <table>
   <tr>
@@ -45,11 +51,42 @@
       <br/><sub><b>⚔ 纯组队 5v8：御三家 vs 国模之光（16×8 迷宫 · 真实友军误伤 · 自动传盾递枪）</b></sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/screenshot-codex.png" alt="内置 AI 算法图鉴与工程架构解析"/>
-      <br/><sub><b>📖 内置 AI 算法图鉴（21 份源码画像拆解 · 点开卡片即可热改参战）</b></sub>
+      <img src="docs/screenshot-codex.png" alt="交互式 21 坦算法源码课堂与双坦演示实验室"/>
+      <br/><sub><b>🎓 交互式算法课堂（21 坦全员解剖 · 双坦实时动画演示 · 点击行号看逐行批注教学）</b></sub>
     </td>
   </tr>
 </table>
+
+### 3. 🎬 动图直击：核心算法威力 & 加密电台原理（面向学习者图文精讲）
+> 不只好看好玩，更要把背后的数学、物理与避坑经验讲透！完整 21 坦逐行源码精讲见 [**《算法源码精讲宝典》**](docs/learn/ALGORITHM-ACADEMY.md)，零基础完整复刻指南见 [**《从零复刻与加密原理全解》**](docs/learn/BUILD-FROM-SCRATCH.md)：
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/demos/demo-capsule-raycast.gif" alt="Opus 5.5 H 胶囊体圆帽射线对比动图"/>
+      <br/><sub><b><a href="algorithms/pure-squad-ffa/opus-5-5-h.js#L123-L169">Opus 5.5 H (L123-L169)</a>：胶囊体圆帽射线 vs 普通零宽射线</b></sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/demos/demo-cpa-shield-timing.gif" alt="Neon ExHIGH 破盾 0.36s 控枪动图"/>
+      <br/><sub><b><a href="algorithms/pure-squad-ffa/neon-exhigh.js#L1595-L1612">Neon ExHIGH (L1595-L1612)</a>：卡死 0.32s 破盾无敌帧，0.36s 必杀补刀</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/demos/demo-corridor-pass.gif" alt="Carbon H 实体走廊过弯与隔空传盾动图"/>
+      <br/><sub><b><a href="algorithms/pure-squad-ffa/carbon-h.js#L297-L350">Carbon H (L297-L350)</a>：实体走廊丝滑过弯 + 隔空秒传护盾</b></sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/demos/demo-encrypted-radio.gif" alt="物理隔离加密电台原理动图"/>
+      <br/><sub><b><a href="js/engine.js#L1422-L1567">隔离加密电台 (engine.js L1422-L1567)</a>：按队独立内存频道 + 防窃听防火墙</b></sub>
+    </td>
+  </tr>
+</table>
+
+<div align="center">
+  <img src="docs/demos/demo-why-short-beats-long.gif" alt="为什么1600行代码有时打不过439~940行" width="76%"/>
+  <br/><sub><b>⚖️ 必读专题：为什么 1600+ 行长代码有时打不过 439~940 行算法？（<a href="docs/learn/ALGORITHM-ACADEMY.md">点此看 21 坦逐行避坑剖析</a>）</b></sub>
+</div>
 
 <div align="center">
   <img src="docs/divider-tanks.svg" alt="Mini tank parade divider" width="88%"/>
@@ -268,9 +305,10 @@ tank-arena-ai/
 │   ├── recorder.js                 # 20 类败因诊断遥测 & 退出自动战绩归档
 │   ├── defaultAIs.js               # 经典规则预设 & 联盟协同指挥官参考模板
 │   ├── suites.js                   # 内置 3 大精选模式（21 个真实 AI 去重打包 + 画像）
+│   ├── academy.js                  # 交互式 21 坦源码教室（精确行号批注 + 16 场景 60fps 双坦动画实验室）
 │   ├── engine.js                   # 60Hz 固定步长仿真引擎 + 加密电台 + 隔空传道具
 │   ├── renderer.js                 # HiDPI Canvas 渲染 + 白色真空盾 + 电台信号可视化
-│   ├── ui.js                       # 交互编队拖拽、热改算法、算法图鉴、JSON 导入导出
+│   ├── ui.js                       # 交互编队拖拽、热改算法、算法课堂调度、JSON 导入导出
 │   └── main.js                     # 入口初始化与渲染循环
 ├── algorithms/
 │   ├── radio-alliance/             # 8 个通信协同联盟 AI 独立可读源码 (.js)
@@ -278,6 +316,10 @@ tank-arena-ai/
 ├── benchmark/
 │   └── run-bench.js                # 零依赖 Node.js 无头自动化基准评测脚本
 ├── docs/
+│   ├── learn/
+│   │   ├── ALGORITHM-ACADEMY.md    # 21 坦逐行源码精讲 + 千行代码强弱解剖宝典
+│   │   └── BUILD-FROM-SCRATCH.md   # 手把手从零复刻教程（架构 · 加密电台原理 · 7 大踩坑实录）
+│   ├── demos/                      # 5 张高清循环教学演示动图 (.gif)
 │   ├── banner.svg                  # 原创矢量复古坦克对战头图
 │   ├── divider-tanks.svg           # 原创小坦克分栏装饰 SVG
 │   └── screenshot-*.png            # 高清实景截图

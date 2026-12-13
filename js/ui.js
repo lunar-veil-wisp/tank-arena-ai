@@ -135,6 +135,7 @@
         codexModal: document.getElementById('codexModal'),
         codexParadeStrip: document.getElementById('codexParadeStrip'),
         codexTabDeepdive: document.getElementById('codexTabDeepdive'),
+        codexTabCompare: document.getElementById('codexTabCompare'),
         codexTabRadio: document.getElementById('codexTabRadio'),
         codexTabPure: document.getElementById('codexTabPure'),
         codexTabArch: document.getElementById('codexTabArch'),
@@ -1459,11 +1460,13 @@
       this.renderCodexModal();
       this.switchCodexTab(defaultTab);
       this.els.codexModal.classList.remove('hidden');
+      if (TA.Academy) TA.Academy.onModalOpen(defaultTab);
     }
 
     closeCodexModal() {
       if (!this.els.codexModal) return;
       this.els.codexModal.classList.add('hidden');
+      if (TA.Academy) TA.Academy.onModalClose();
       if (!this.wasPausedBeforeModal) {
         this.engine.paused = false;
         this.syncControls();
@@ -1477,9 +1480,13 @@
       if (this.els.codexTabDeepdive) {
         this.els.codexTabDeepdive.classList.toggle('hidden', tabKey !== 'deepdive');
       }
+      if (this.els.codexTabCompare) {
+        this.els.codexTabCompare.classList.toggle('hidden', tabKey !== 'compare');
+      }
       this.els.codexTabRadio.classList.toggle('hidden', tabKey !== 'radio');
       this.els.codexTabPure.classList.toggle('hidden', tabKey !== 'pure');
       this.els.codexTabArch.classList.toggle('hidden', tabKey !== 'arch');
+      if (TA.Academy) TA.Academy.onModalOpen(tabKey);
     }
 
     renderCodexModal() {
@@ -1733,6 +1740,11 @@
         </div>
       `;
 
+      // Mount Interactive 21-Tank Source Code Classroom, Comparison & Guide Tabs!
+      if (TA.Academy) {
+        TA.Academy.mount(this);
+      }
+
       // Bind launch & inspect buttons inside codex
       this.els.codexModal.querySelectorAll('[data-codex-launch]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -1743,10 +1755,11 @@
         });
       });
 
-      this.els.codexModal.querySelectorAll('[data-codex-inspect], .codex-inspect-btn').forEach((btn) => {
+      this.els.codexModal.querySelectorAll('[data-codex-suite]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const targetSuite = btn.dataset.codexSuite;
           const poolIdx = Number(btn.dataset.codexPool);
+          if (TA.Academy) TA.Academy.onModalClose();
           this.els.codexModal.classList.add('hidden');
           if (this.engine.activeSuiteId !== targetSuite) {
             this.engine.loadSuite(targetSuite, { commitPrevious: false, startMatch: true, saveConfig: false });
